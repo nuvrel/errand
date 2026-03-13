@@ -1,0 +1,46 @@
+package node
+
+import (
+	"github.com/hashicorp/hcl/v2"
+	"github.com/nuvrel/errand/internal/orchestrator"
+	"github.com/nuvrel/errand/internal/playbook"
+	"github.com/nuvrel/errand/internal/reference"
+)
+
+var (
+	_ Referencer  = (*Computed)(nil)
+	_ Evaluatable = (*Computed)(nil)
+)
+
+// Computed is a graph node representing a named expression evaluated at
+// runtime.
+type Computed struct {
+	concrete *playbook.Computed
+}
+
+func (c *Computed) ID() string {
+	return c.concrete.Name
+}
+
+func (c *Computed) Ref() reference.Ref {
+	return reference.Ref{Kind: reference.KindComputed, Name: c.ID()}
+}
+
+func (c *Computed) DeclRange() hcl.Range {
+	return c.concrete.DeclRange
+}
+
+func (c *Computed) References() ([]reference.Ref, hcl.Diagnostics) {
+	return reference.FromExpr(c.concrete.Expression)
+}
+
+func (c *Computed) Evaluate(rt *orchestrator.Runtime) hcl.Diagnostics {
+	val, diags := c.concrete.Expression.Value(rt.EvalContext.ToHCLEvalContext())
+	if diags.HasErrors() {
+		return diags
+	}
+
+	rt.EvalContext.SetComputed(c.ID(), val)
+
+	return nil
+}

@@ -22,7 +22,7 @@ type (
 	// Errand holds the top-level errand block configuration.
 	Errand struct {
 		WorkingDir string
-		declRange  hcl.Range
+		DeclRange  hcl.Range
 	}
 
 	// Variable represents a declared input variable with an optional type
@@ -32,9 +32,9 @@ type (
 		Default      cty.Value
 		Description  string
 		Type         cty.Type
-		concreteType cty.Type
-		typeDefaults *typeexpr.Defaults
-		declRange    hcl.Range
+		ConcreteType cty.Type
+		TypeDefaults *typeexpr.Defaults
+		DeclRange    hcl.Range
 	}
 
 	// Computed represents a named value derived from an HCL expression,
@@ -43,7 +43,7 @@ type (
 		Name        string
 		Description string
 		Expression  hcl.Expression
-		declRange   hcl.Range
+		DeclRange   hcl.Range
 	}
 
 	// Task represents a named unit of work with an ordered list of shell
@@ -55,6 +55,6 @@ type (
 		DependsOn   []hcl.Traversal
 		WorkingDir  string
 		Commands    []hcl.Expression
-		declRange   hcl.Range
+		DeclRange   hcl.Range
 	}
 )

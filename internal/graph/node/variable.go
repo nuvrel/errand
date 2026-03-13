@@ -1,0 +1,31 @@
+package node
+
+import (
+	"github.com/hashicorp/hcl/v2"
+	"github.com/nuvrel/errand/internal/playbook"
+	"github.com/nuvrel/errand/internal/reference"
+)
+
+var (
+	_ Noopable = (*Variable)(nil)
+)
+
+// Variable is a graph node representing a declared input variable in a
+// playbook.
+type Variable struct {
+	concrete *playbook.Variable
+}
+
+func (v *Variable) ID() string {
+	return v.concrete.Name
+}
+
+func (v *Variable) Ref() reference.Ref {
+	return reference.Ref{Kind: reference.KindVariable, Name: v.ID()}
+}
+
+func (v *Variable) DeclRange() hcl.Range {
+	return v.concrete.DeclRange
+}
+
+func (v *Variable) Noop() {}

@@ -128,7 +128,7 @@ func (p *parser) declareErrandBlock(b *hcl.Block) hcl.Diagnostics {
 
 func (p *parser) parseErrandBlock(b *hcl.Block) (*Errand, hcl.Diagnostics) {
 	errand := &Errand{
-		declRange: b.DefRange,
+		DeclRange: b.DefRange,
 	}
 
 	content, diags := b.Body.Content(ErrandSchema())
@@ -166,7 +166,7 @@ func (p *parser) declareVariableBlock(b *hcl.Block) hcl.Diagnostics {
 func (p *parser) parseVariableBlock(b *hcl.Block) (*Variable, hcl.Diagnostics) {
 	variable := &Variable{
 		Name:      b.Labels[0],
-		declRange: b.DefRange,
+		DeclRange: b.DefRange,
 	}
 
 	content, diags := b.Body.Content(VariableSchema())
@@ -179,8 +179,8 @@ func (p *parser) parseVariableBlock(b *hcl.Block) (*Variable, hcl.Diagnostics) {
 		ty, defaults, d := typeexpr.TypeConstraintWithDefaults(attr.Expr)
 		if diags = diags.Extend(d); !d.HasErrors() {
 			variable.Type = ty
-			variable.concreteType = ty.WithoutOptionalAttributesDeep()
-			variable.typeDefaults = defaults
+			variable.ConcreteType = ty.WithoutOptionalAttributesDeep()
+			variable.TypeDefaults = defaults
 		}
 	}
 
@@ -189,8 +189,8 @@ func (p *parser) parseVariableBlock(b *hcl.Block) (*Variable, hcl.Diagnostics) {
 		if diags = diags.Extend(d); !d.HasErrors() {
 			hasType := variable.Type != cty.NilType
 
-			if hasType && variable.typeDefaults != nil && !value.IsNull() {
-				value = variable.typeDefaults.Apply(value)
+			if hasType && variable.TypeDefaults != nil && !value.IsNull() {
+				value = variable.TypeDefaults.Apply(value)
 			}
 
 			if !hasType {
@@ -242,7 +242,7 @@ func (p *parser) declareComputedBlock(b *hcl.Block) hcl.Diagnostics {
 func (p *parser) parseComputedBlock(b *hcl.Block) (*Computed, hcl.Diagnostics) {
 	computed := &Computed{
 		Name:      b.Labels[0],
-		declRange: b.DefRange,
+		DeclRange: b.DefRange,
 	}
 
 	content, diags := b.Body.Content(ComputedSchema())
@@ -284,7 +284,7 @@ func (p *parser) declareTaskBlock(b *hcl.Block) hcl.Diagnostics {
 func (p *parser) parseTaskBlock(b *hcl.Block) (*Task, hcl.Diagnostics) {
 	task := &Task{
 		Name:      b.Labels[0],
-		declRange: b.DefRange,
+		DeclRange: b.DefRange,
 	}
 
 	content, diags := b.Body.Content(TaskSchema())

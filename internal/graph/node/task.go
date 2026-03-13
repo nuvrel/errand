@@ -1,0 +1,107 @@
+package node
+
+import (
+	"context"
+
+	"github.com/hashicorp/hcl/v2"
+	"github.com/nuvrel/errand/internal/orchestrator"
+	"github.com/nuvrel/errand/internal/playbook"
+	"github.com/nuvrel/errand/internal/reference"
+	"github.com/zclconf/go-cty/cty"
+	"github.com/zclconf/go-cty/cty/convert"
+)
+
+var (
+	_ Referencer  = (*Task)(nil)
+	_ Executable  = (*Task)(nil)
+	_ Conditional = (*Task)(nil)
+)
+
+// Task is a graph node representing a named unit of shell work in a playbook.
+type Task struct {
+	concrete *playbook.Task
+}
+
+func (t *Task) ID() string {
+	return t.concrete.Name
+}
+
+func (t *Task) Ref() reference.Ref {
+	return reference.Ref{Kind: reference.KindTask, Name: t.ID()}
+}
+
+func (t *Task) DeclRange() hcl.Range {
+	return t.concrete.DeclRange
+}
+
+func (t *Task) References() ([]reference.Ref, hcl.Diagnostics) {
+	var (
+		refs  []reference.Ref
+		diags hcl.Diagnostics
+	)
+
+	if t.concrete.Condition != nil {
+		conds, d := reference.FromExpr(t.concrete.Condition)
+		diags = diags.Extend(d)
+
+		refs = append(refs, conds...)
+	}
+
+	for _, cmd := range t.concrete.Commands {
+		cmds, d := reference.FromExpr(cmd)
+		diags = diags.Extend(d)
+
+		refs = append(refs, cmds...)
+	}
+
+	for _, trav := range t.concrete.DependsOn {
+		dep, d := reference.FromTraversal(trav)
+		if diags = diags.Extend(d); d.HasErrors() {
+			continue
+		}
+
+		refs = append(refs, dep)
+	}
+
+	return refs, diags
+}
+
+func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) hcl.Diagnostics {
+	panic("unimplemented")
+}
+
+func (t *Task) Condition(rt *orchestrator.Runtime) (bool, hcl.Diagnostics) {
+	if t.concrete.Condition == nil {
+		return true, nil
+	}
+
+	value, diags := t.concrete.Condition.Value(rt.EvalContext.ToHCLEvalContext())
+	if diags.HasErrors() {
+		return false, diags
+	}
+
+	converted, err := convert.Convert(value, cty.Bool)
+	if err != nil {
+		diags = diags.Append(&hcl.Diagnostic{
+			Severity: hcl.DiagError,
+			Summary:  "Invalid condition",
+			Detail:   "Condition must be a boolean value.",
+			Subject:  t.concrete.Condition.Range().Ptr(),
+		})
+
+		return false, diags
+	}
+
+	if !converted.IsKnown() || converted.IsNull() {
+		diags = diags.Append(&hcl.Diagnostic{
+			Severity: hcl.DiagError,
+			Summary:  "Unknown condition",
+			Detail:   "Condition must be a known and non-null boolean value.",
+			Subject:  t.concrete.Condition.Range().Ptr(),
+		})
+
+		return false, diags
+	}
+
+	return converted.True(), nil
+}
