@@ -1,0 +1,6 @@
+errand {}
+errand {}
+variable "x" {}
+variable "x" {}
+task "a" { commands = ["x"] }
+task "a" { commands = ["y"] }

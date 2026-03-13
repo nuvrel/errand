@@ -1,0 +1,2 @@
+errand { working_dir = "/a" }
+errand { working_dir = "/b" }

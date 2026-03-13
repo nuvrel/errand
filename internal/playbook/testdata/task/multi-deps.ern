@@ -1,0 +1,4 @@
+task "deploy" {
+  depends_on = [task.build, task.test]
+  commands   = ["./bin/deploy"]
+}

@@ -1,0 +1,7 @@
+task "build" {
+  description = "build the project"
+  working_dir = "/src"
+  condition   = fileexists("go.sum")
+  depends_on  = [task.prepare]
+  commands    = ["go build -o bin/app ./cmd/app", "go vet ./..."]
+}

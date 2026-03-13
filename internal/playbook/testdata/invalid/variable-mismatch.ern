@@ -1,0 +1,4 @@
+variable "num" {
+  type    = number
+  default = "not-a-number"
+}

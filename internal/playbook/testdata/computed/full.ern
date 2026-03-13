@@ -1,0 +1,4 @@
+computed "result" {
+  description = "content hash"
+  expression  = sha256(var.content)
+}

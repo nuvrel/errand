@@ -1,0 +1,11 @@
+variable "x" {
+  type = object({
+    server = object({
+      host = string
+      port = optional(number, 8080)
+    })
+  })
+  default = {
+    server = { host = "localhost" }
+  }
+}

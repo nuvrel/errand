@@ -1,0 +1,3 @@
+computed "result" {
+  expression = sha256(var.content)
+}

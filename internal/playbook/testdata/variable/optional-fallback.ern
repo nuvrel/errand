@@ -1,0 +1,7 @@
+variable "x" {
+  type = object({
+    name = string
+    age  = optional(number, 31)
+  })
+  default = { name = "Calmon" }
+}

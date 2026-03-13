@@ -1,0 +1,3 @@
+errand {
+  working_dir = "/tmp/work"
+}

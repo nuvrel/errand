@@ -1,0 +1,2 @@
+variable "foo" { default = "a" }
+variable "foo" { default = "b" }

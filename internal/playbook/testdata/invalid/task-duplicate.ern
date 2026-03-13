@@ -1,0 +1,2 @@
+task "build" { commands = ["a"] }
+task "build" { commands = ["b"] }

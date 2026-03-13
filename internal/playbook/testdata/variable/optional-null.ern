@@ -1,0 +1,7 @@
+variable "x" {
+  type = object({
+    name = string
+    tag  = optional(string, "latest")
+  })
+  default = null
+}

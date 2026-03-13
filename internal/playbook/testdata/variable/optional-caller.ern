@@ -1,0 +1,12 @@
+variable "x" {
+  type = object({
+    host    = string
+    port    = optional(number, 5432)
+    sslmode = optional(string, "disable")
+  })
+  default = {
+    host    = "db.example.com"
+    port    = 5433
+    sslmode = "require"
+  }
+}
