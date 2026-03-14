@@ -3,6 +3,7 @@ module github.com/nuvrel/errand
 go 1.26.0
 
 require (
+	github.com/dominikbraun/graph v0.23.0
 	github.com/hashicorp/hcl/v2 v2.24.0
 	github.com/puzpuzpuz/xsync/v4 v4.4.0
 	github.com/spf13/cobra v1.10.2
