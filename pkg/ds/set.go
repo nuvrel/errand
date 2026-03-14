@@ -3,10 +3,10 @@ package ds
 // Set is a generic unordered collection of unique values backed by a map.
 type Set[T comparable] map[T]struct{}
 
-// New creates an empty Set.
+// NewSet creates an empty Set.
 // An optional capacity hint pre-allocates the underlying map to reduce
 // allocations when the expected size is known.
-func New[T comparable](capacity ...int) Set[T] {
+func NewSet[T comparable](capacity ...int) Set[T] {
 	if len(capacity) > 0 {
 		return make(Set[T], capacity[0])
 	}

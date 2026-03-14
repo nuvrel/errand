@@ -20,9 +20,9 @@ type parser struct {
 
 func newParser() *parser {
 	return &parser{
-		variables: ds.New[string](),
-		computeds: ds.New[string](),
-		tasks:     ds.New[string](),
+		variables: ds.NewSet[string](),
+		computeds: ds.NewSet[string](),
+		tasks:     ds.NewSet[string](),
 	}
 }
 
@@ -44,61 +44,53 @@ func (p *parser) parse(fs Files) (*Playbook, hcl.Diagnostics) {
 	for _, b := range content.Blocks {
 		switch b.Type {
 		case "errand":
-			{
-				d := p.declareErrandBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				errand, d := p.parseErrandBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				playbook.Errand = errand
+			d := p.declareErrandBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
 			}
+
+			errand, d := p.parseErrandBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
+			}
+
+			playbook.Errand = errand
 		case "variable":
-			{
-				d := p.declareVariableBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				variable, d := p.parseVariableBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				playbook.Variables = append(playbook.Variables, variable)
+			d := p.declareVariableBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
 			}
+
+			variable, d := p.parseVariableBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
+			}
+
+			playbook.Variables = append(playbook.Variables, variable)
 		case "computed":
-			{
-				d := p.declareComputedBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				computed, d := p.parseComputedBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				playbook.Computeds = append(playbook.Computeds, computed)
+			d := p.declareComputedBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
 			}
+
+			computed, d := p.parseComputedBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
+			}
+
+			playbook.Computeds = append(playbook.Computeds, computed)
 		case "task":
-			{
-				d := p.declareTaskBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				task, d := p.parseTaskBlock(b)
-				if diags = diags.Extend(d); d.HasErrors() {
-					continue
-				}
-
-				playbook.Tasks = append(playbook.Tasks, task)
+			d := p.declareTaskBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
 			}
+
+			task, d := p.parseTaskBlock(b)
+			if diags = diags.Extend(d); d.HasErrors() {
+				continue
+			}
+
+			playbook.Tasks = append(playbook.Tasks, task)
 		}
 	}
 
