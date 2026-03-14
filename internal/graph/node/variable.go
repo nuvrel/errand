@@ -16,6 +16,11 @@ type Variable struct {
 	concrete *playbook.Variable
 }
 
+// NewVariable returns a new Variable node.
+func NewVariable(concrete *playbook.Variable) *Variable {
+	return &Variable{concrete: concrete}
+}
+
 func (v *Variable) ID() string {
 	return v.concrete.Name
 }

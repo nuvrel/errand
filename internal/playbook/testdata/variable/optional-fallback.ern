@@ -3,5 +3,5 @@ variable "x" {
     name = string
     age  = optional(number, 31)
   })
-  default = { name = "Calmon" }
+  default = { name = "calmon" }
 }

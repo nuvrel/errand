@@ -18,6 +18,11 @@ type Computed struct {
 	concrete *playbook.Computed
 }
 
+// NewComputed returns a new Computed node.
+func NewComputed(concrete *playbook.Computed) *Computed {
+	return &Computed{concrete: concrete}
+}
+
 func (c *Computed) ID() string {
 	return c.concrete.Name
 }

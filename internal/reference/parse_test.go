@@ -14,30 +14,13 @@ func TestFromTraversal(t *testing.T) {
 	t.Parallel()
 
 	valid := []struct {
-		expr    string
-		asserts func(*testing.T, reference.Ref)
+		expr string
+		kind reference.Kind
+		name string
 	}{
-		{
-			"var.name",
-			func(t *testing.T, r reference.Ref) {
-				assert.Equal(t, reference.KindVariable, r.Kind)
-				assert.Equal(t, "name", r.Name)
-			},
-		},
-		{
-			"computed.result",
-			func(t *testing.T, r reference.Ref) {
-				assert.Equal(t, reference.KindComputed, r.Kind)
-				assert.Equal(t, "result", r.Name)
-			},
-		},
-		{
-			"task.build",
-			func(t *testing.T, r reference.Ref) {
-				assert.Equal(t, reference.KindTask, r.Kind)
-				assert.Equal(t, "build", r.Name)
-			},
-		},
+		{"var.name", reference.KindVariable, "name"},
+		{"computed.result", reference.KindComputed, "result"},
+		{"task.build", reference.KindTask, "build"},
 	}
 
 	for _, c := range valid {
@@ -50,7 +33,8 @@ func TestFromTraversal(t *testing.T) {
 			ref, diags := reference.FromTraversal(traversal)
 			assert.False(t, diags.HasErrors(), diags.Error())
 
-			c.asserts(t, ref)
+			assert.Equal(t, c.kind, ref.Kind)
+			assert.Equal(t, c.name, ref.Name)
 		})
 	}
 
@@ -94,6 +78,10 @@ func TestFromExpr(t *testing.T) {
 			"var.foo + task.bar",
 			func(t *testing.T, refs []reference.Ref) {
 				assert.Len(t, refs, 2)
+				assert.Equal(t, reference.KindVariable, refs[0].Kind)
+				assert.Equal(t, "foo", refs[0].Name)
+				assert.Equal(t, reference.KindTask, refs[1].Kind)
+				assert.Equal(t, "bar", refs[1].Name)
 			},
 		},
 	}

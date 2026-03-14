@@ -22,6 +22,11 @@ type Task struct {
 	concrete *playbook.Task
 }
 
+// NewTask returns a new Task node.
+func NewTask(concrete *playbook.Task) *Task {
+	return &Task{concrete: concrete}
+}
+
 func (t *Task) ID() string {
 	return t.concrete.Name
 }

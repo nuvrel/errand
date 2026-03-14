@@ -86,7 +86,7 @@ func TestParseVariable(t *testing.T) {
 			func(t *testing.T, v *playbook.Variable) {
 				age, _ := v.Default.GetAttr("age").AsBigFloat().Int64()
 
-				assert.Equal(t, "Calmon", v.Default.GetAttr("name").AsString())
+				assert.Equal(t, "calmon", v.Default.GetAttr("name").AsString())
 				assert.Equal(t, int64(31), age)
 			},
 		},
