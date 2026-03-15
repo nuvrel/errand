@@ -6,8 +6,10 @@ type Kind string
 const (
 	// KindVariable references a declared input variable (var.<name>).
 	KindVariable Kind = "variable"
+
 	// KindComputed references a computed value (computed.<name>).
 	KindComputed Kind = "computed"
+
 	// KindTask references a task (task.<name>).
 	KindTask Kind = "task"
 )
