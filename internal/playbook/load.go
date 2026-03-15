@@ -22,7 +22,7 @@ func Load(target string) (*Playbook, hcl.Diagnostics) {
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Failed to stat target",
-				Detail:   fmt.Sprintf("It was not possible to stat target %q.", target),
+				Detail:   fmt.Sprintf("Cannot access %q: %s.", target, err),
 			},
 		}
 	}
@@ -60,7 +60,7 @@ func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Failed to read directory",
-				Detail:   fmt.Sprintf("It was not possible to read directory %q.", dir),
+				Detail:   fmt.Sprintf("Cannot read directory %q: %s.", dir, err),
 			},
 		}
 	}
