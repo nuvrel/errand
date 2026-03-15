@@ -2,11 +2,13 @@ package node
 
 import (
 	"context"
+	"errors"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/internal/orchestrator"
 	"github.com/nuvrel/errand/internal/playbook"
 	"github.com/nuvrel/errand/internal/reference"
+	"github.com/nuvrel/errand/pkg/shell"
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/convert"
 )
@@ -72,7 +74,67 @@ func (t *Task) References() ([]reference.Ref, hcl.Diagnostics) {
 }
 
 func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) hcl.Diagnostics {
-	panic("unimplemented")
+	var (
+		diags hcl.Diagnostics
+	)
+
+	dir := rt.WorkingDir(t.concrete.WorkingDir)
+
+	streams := &shell.Streams{
+		Stdout: rt.Output.Stdout(),
+		Stderr: rt.Output.Stderr(),
+	}
+
+	for _, expr := range t.concrete.Commands {
+		value, d := expr.Value(rt.EvalContext.ToHCLEvalContext())
+		if diags = diags.Extend(d); d.HasErrors() {
+			continue
+		}
+
+		converted, err := convert.Convert(value, cty.String)
+		if err != nil {
+			diags = diags.Append(&hcl.Diagnostic{
+				Severity: hcl.DiagError,
+				Summary:  "Invalid command",
+				Detail:   "Command must be a string value.",
+				Subject:  expr.Range().Ptr(),
+			})
+
+			continue
+		}
+
+		if !converted.IsKnown() || converted.IsNull() {
+			diags = diags.Append(&hcl.Diagnostic{
+				Severity: hcl.DiagError,
+				Summary:  "Unknown command",
+				Detail:   "Command must be a known and non-null string value.",
+				Subject:  expr.Range().Ptr(),
+			})
+
+			continue
+		}
+
+		cmd := &shell.Program{
+			Name: t.ID(),
+			Dir:  dir,
+			Src:  converted.AsString(),
+		}
+
+		switch err := shell.Run(ctx, cmd, streams); {
+		case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+			return diags
+		case err != nil:
+			diags = diags.Append(&hcl.Diagnostic{
+				Severity: hcl.DiagError,
+				Summary:  "Command execution failed",
+				Detail:   err.Error(),
+				Subject:  expr.Range().Ptr(),
+			})
+			return diags
+		}
+	}
+
+	return diags
 }
 
 func (t *Task) Condition(rt *orchestrator.Runtime) (bool, hcl.Diagnostics) {
