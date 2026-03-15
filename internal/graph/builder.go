@@ -24,16 +24,16 @@ type Builder struct {
 
 // NewBuilder returns a Builder for the given playbook backed by a directed,
 // cycle-preventing graph.
-func NewBuilder(p *playbook.Playbook) *Builder {
+func NewBuilder(pb *playbook.Playbook) *Builder {
 	hash := func(n node.Node) reference.Ref { return n.Ref() }
 
 	return &Builder{
 		graph:      graph.New(hash, graph.Directed(), graph.PreventCycles()),
-		playbook:   p,
-		variables:  make([]*node.Variable, 0, len(p.Variables)),
-		computeds:  make([]*node.Computed, 0, len(p.Computeds)),
-		tasks:      make([]*node.Task, 0, len(p.Tasks)),
-		references: make(map[reference.Ref][]reference.Ref, len(p.Variables)+len(p.Computeds)),
+		playbook:   pb,
+		variables:  make([]*node.Variable, 0, len(pb.Variables)),
+		computeds:  make([]*node.Computed, 0, len(pb.Computeds)),
+		tasks:      make([]*node.Task, 0, len(pb.Tasks)),
+		references: make(map[reference.Ref][]reference.Ref, len(pb.Variables)+len(pb.Computeds)),
 	}
 }
 
