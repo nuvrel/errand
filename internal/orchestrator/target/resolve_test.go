@@ -6,6 +6,7 @@ import (
 	"github.com/nuvrel/errand/internal/orchestrator/target"
 	"github.com/nuvrel/errand/internal/playbook"
 	"github.com/nuvrel/errand/internal/reference"
+	"github.com/nuvrel/errand/pkg/unittest"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -22,37 +23,38 @@ func TestResolve(t *testing.T) {
 	t.Run("resolves declared tasks", func(t *testing.T) {
 		t.Parallel()
 
-		refs, err := target.Resolve([]string{"build", "test"}, pb)
+		refs, diags := target.Resolve([]string{"build", "test"}, pb)
 
-		assert.NoError(t, err)
+		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Equal(t, []reference.Ref{
 			{Kind: reference.KindTask, Name: "build"},
 			{Kind: reference.KindTask, Name: "test"},
 		}, refs)
 	})
 
-	t.Run("returns error for undeclared task", func(t *testing.T) {
+	t.Run("reports undeclared task", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := target.Resolve([]string{"deploy"}, pb)
+		_, diags := target.Resolve([]string{"deploy"}, pb)
 
-		assert.ErrorContains(t, err, `"deploy"`)
+		unittest.AssertDiagHasError(t, diags, "Undeclared task")
 	})
 
-	t.Run("returns error on first undeclared task", func(t *testing.T) {
+	t.Run("accumulates all undeclared tasks", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := target.Resolve([]string{"build", "unknown"}, pb)
+		_, diags := target.Resolve([]string{"build", "unknown", "missing"}, pb)
 
-		assert.ErrorContains(t, err, `"unknown"`)
+		assert.Len(t, diags, 2)
+		unittest.AssertDiagHasError(t, diags, "Undeclared task")
 	})
 
 	t.Run("empty args returns empty slice", func(t *testing.T) {
 		t.Parallel()
 
-		refs, err := target.Resolve([]string{}, pb)
+		refs, diags := target.Resolve([]string{}, pb)
 
-		assert.NoError(t, err)
+		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Empty(t, refs)
 	})
 }

@@ -3,25 +3,35 @@ package target
 import (
 	"fmt"
 
+	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/internal/playbook"
 	"github.com/nuvrel/errand/internal/reference"
 	"github.com/nuvrel/errand/pkg/ds"
 )
 
-// Resolve maps each name in args to a task Ref, returning an error if any name
-// is not declared in pb.
-func Resolve(args []string, pb *playbook.Playbook) ([]reference.Ref, error) {
+// Resolve maps each name in args to a task Ref, returning diagnostics for any
+// name not declared in pb.
+func Resolve(args []string, pb *playbook.Playbook) ([]reference.Ref, hcl.Diagnostics) {
 	declared := ds.NewSet[string](len(pb.Tasks))
 
 	for _, task := range pb.Tasks {
 		declared.Add(task.Name)
 	}
 
-	targets := make([]reference.Ref, 0, len(args))
+	var (
+		diags   hcl.Diagnostics
+		targets = make([]reference.Ref, 0, len(args))
+	)
 
 	for _, arg := range args {
 		if !declared.Has(arg) {
-			return nil, fmt.Errorf("task %q is not declared", arg)
+			diags = diags.Append(&hcl.Diagnostic{
+				Severity: hcl.DiagError,
+				Summary:  "Undeclared task",
+				Detail:   fmt.Sprintf("No task named %q is declared in the playbook.", arg),
+			})
+
+			continue
 		}
 
 		targets = append(targets, reference.Ref{
@@ -30,5 +40,9 @@ func Resolve(args []string, pb *playbook.Playbook) ([]reference.Ref, error) {
 		})
 	}
 
-	return targets, nil
+	if diags.HasErrors() {
+		return nil, diags
+	}
+
+	return targets, diags
 }
