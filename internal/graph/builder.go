@@ -44,12 +44,9 @@ func (b *Builder) Build() (Graph, hcl.Diagnostics) {
 		diags hcl.Diagnostics
 	)
 
-	d := b.populateGraph()
-	if diags = diags.Extend(d); d.HasErrors() {
-		return nil, diags
-	}
+	b.populateGraph()
 
-	d = b.collectReferences()
+	d := b.collectReferences()
 	if diags = diags.Extend(d); d.HasErrors() {
 		return nil, diags
 	}
@@ -147,61 +144,25 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 	return diags
 }
 
-func (b *Builder) populateGraph() hcl.Diagnostics {
-	var (
-		diags hcl.Diagnostics
-	)
-
+func (b *Builder) populateGraph() {
 	for _, v := range b.playbook.Variables {
 		n := node.NewVariable(v)
 
-		if err := b.graph.AddVertex(n); err != nil {
-			diags = diags.Append(&hcl.Diagnostic{
-				Severity: hcl.DiagError,
-				Summary:  "Failed to add node to graph",
-				Detail:   "An error occurred while adding a variable node to the dependency graph.",
-				Subject:  n.DeclRange().Ptr(),
-			})
-
-			continue
-		}
-
+		b.graph.AddVertex(n)
 		b.variables = append(b.variables, n)
 	}
 
 	for _, c := range b.playbook.Computeds {
 		n := node.NewComputed(c)
 
-		if err := b.graph.AddVertex(n); err != nil {
-			diags = diags.Append(&hcl.Diagnostic{
-				Severity: hcl.DiagError,
-				Summary:  "Failed to add node to graph",
-				Detail:   "An error occurred while adding a computed node to the dependency graph.",
-				Subject:  n.DeclRange().Ptr(),
-			})
-
-			continue
-		}
-
+		b.graph.AddVertex(n)
 		b.computeds = append(b.computeds, n)
 	}
 
 	for _, t := range b.playbook.Tasks {
 		n := node.NewTask(t)
 
-		if err := b.graph.AddVertex(n); err != nil {
-			diags = diags.Append(&hcl.Diagnostic{
-				Severity: hcl.DiagError,
-				Summary:  "Failed to add node to graph",
-				Detail:   "An error occurred while adding a task node to the dependency graph.",
-				Subject:  n.DeclRange().Ptr(),
-			})
-
-			continue
-		}
-
+		b.graph.AddVertex(n)
 		b.tasks = append(b.tasks, n)
 	}
-
-	return diags
 }
