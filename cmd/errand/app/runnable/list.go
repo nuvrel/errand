@@ -1,8 +1,6 @@
 package runnable
 
 import (
-	"errors"
-
 	"github.com/nuvrel/errand/pkg/cli"
 	"github.com/spf13/cobra"
 )
@@ -11,6 +9,6 @@ import (
 // files.
 func NewList() cli.Runnable {
 	return func(cmd *cobra.Command, args []string) error {
-		return errors.New("list unimplemented")
+		return &cli.Exit{Code: 1}
 	}
 }

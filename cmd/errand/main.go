@@ -5,6 +5,7 @@ import (
 
 	"github.com/nuvrel/errand/cmd/errand/app/command"
 	"github.com/nuvrel/errand/cmd/errand/app/runnable"
+	"github.com/nuvrel/errand/pkg/cli"
 	"github.com/nuvrel/errand/pkg/version"
 )
 
@@ -19,6 +20,6 @@ func main() {
 	)
 
 	if err := root.Execute(); err != nil {
-		os.Exit(1)
+		os.Exit(cli.ExitCode(err))
 	}
 }
