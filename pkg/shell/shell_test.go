@@ -45,7 +45,9 @@ func TestRun(t *testing.T) {
 	t.Run("returns error on invalid syntax", func(t *testing.T) {
 		t.Parallel()
 
-		var buf bytes.Buffer
+		var (
+			buf bytes.Buffer
+		)
 
 		prog := &shell.Program{Name: "test", Src: `if`}
 		streams := &shell.Streams{Stdout: &buf, Stderr: &buf}
@@ -56,7 +58,9 @@ func TestRun(t *testing.T) {
 	t.Run("returns error on non-zero exit", func(t *testing.T) {
 		t.Parallel()
 
-		var buf bytes.Buffer
+		var (
+			buf bytes.Buffer
+		)
 
 		prog := &shell.Program{Name: "test", Src: `exit 1`}
 		streams := &shell.Streams{Stdout: &buf, Stderr: &buf}
@@ -69,7 +73,9 @@ func TestRun(t *testing.T) {
 
 		dir := t.TempDir()
 
-		var stdout bytes.Buffer
+		var (
+			stdout bytes.Buffer
+		)
 
 		prog := &shell.Program{Name: "test", Dir: dir, Src: `pwd`}
 		streams := &shell.Streams{Stdout: &stdout, Stderr: &stdout}
