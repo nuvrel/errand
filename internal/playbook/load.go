@@ -3,7 +3,7 @@ package playbook
 import (
 	"fmt"
 	"os"
-	"path"
+	"path/filepath"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclparse"
@@ -21,8 +21,8 @@ func Load(target string) (*Playbook, hcl.Diagnostics) {
 		return nil, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
-				Summary:  "Failed to stat target",
-				Detail:   fmt.Sprintf("Cannot access %q: %s.", target, err),
+				Summary:  "Cannot access playbook path",
+				Detail:   fmt.Sprintf("The path %q could not be accessed: %s.", target, err),
 			},
 		}
 	}
@@ -59,8 +59,8 @@ func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
 		return nil, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
-				Summary:  "Failed to read directory",
-				Detail:   fmt.Sprintf("Cannot read directory %q: %s.", dir, err),
+				Summary:  "Cannot read playbook directory",
+				Detail:   fmt.Sprintf("The directory %q could not be read: %s.", dir, err),
 			},
 		}
 	}
@@ -74,11 +74,11 @@ func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
 
 		name := entry.Name()
 
-		if path.Ext(name) != FileExtension {
+		if filepath.Ext(name) != FileExtension {
 			continue
 		}
 
-		files = append(files, path.Join(dir, name))
+		files = append(files, filepath.Join(dir, name))
 	}
 
 	if len(files) == 0 {
@@ -86,7 +86,7 @@ func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
 			{
 				Severity: hcl.DiagError,
 				Summary:  "No playbooks found",
-				Detail:   fmt.Sprintf("No playbooks found in directory %q.", dir),
+				Detail:   fmt.Sprintf("Directory %q contains no %s files.", dir, FileExtension),
 			},
 		}
 	}
