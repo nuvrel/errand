@@ -9,6 +9,6 @@ import (
 // files.
 func NewList() cli.Runnable {
 	return func(cmd *cobra.Command, args []string) error {
-		return &cli.Exit{Code: 1}
+		return &cli.SilentExit{Code: 1}
 	}
 }
