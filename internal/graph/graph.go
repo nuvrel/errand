@@ -1,11 +1,11 @@
 package graph
 
 import (
-	"github.com/dominikbraun/graph"
 	"github.com/nuvrel/errand/internal/graph/node"
 	"github.com/nuvrel/errand/internal/reference"
+	"github.com/nuvrel/errand/pkg/ds/dag"
 )
 
-// Graph is the directed, acyclic dependency graph that connects playbook nodes
+// Graph is the directed acyclic dependency graph that connects playbook nodes
 // by their resolved references.
-type Graph = graph.Graph[reference.Ref, node.Node]
+type Graph = dag.DAG[reference.Ref, node.Node]

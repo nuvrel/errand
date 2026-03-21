@@ -21,9 +21,7 @@ func TestBuild(t *testing.T) {
 		g, diags := graph.NewBuilder(&playbook.Playbook{}).Build()
 
 		assert.False(t, diags.HasErrors(), diags.Error())
-
-		order, _ := g.Order()
-		assert.Equal(t, 0, order)
+		assert.Equal(t, 0, g.Len())
 	})
 
 	t.Run("variable is added as a vertex", func(t *testing.T) {
@@ -36,9 +34,7 @@ func TestBuild(t *testing.T) {
 		g, diags := graph.NewBuilder(pb).Build()
 
 		assert.False(t, diags.HasErrors(), diags.Error())
-
-		_, err := g.Vertex(reference.Ref{Kind: reference.KindVariable, Name: "region"})
-		assert.NoError(t, err)
+		assert.True(t, g.HasVertex(reference.Ref{Kind: reference.KindVariable, Name: "region"}))
 	})
 
 	t.Run("computed referencing variable creates edge", func(t *testing.T) {
@@ -58,8 +54,7 @@ func TestBuild(t *testing.T) {
 		refvar := reference.Ref{Kind: reference.KindVariable, Name: "region"}
 		refcomputed := reference.Ref{Kind: reference.KindComputed, Name: "result"}
 
-		_, err := g.Edge(refvar, refcomputed)
-		assert.NoError(t, err)
+		assert.True(t, g.HasEdge(refvar, refcomputed))
 	})
 
 	t.Run("task referencing computed creates edge", func(t *testing.T) {
@@ -80,8 +75,7 @@ func TestBuild(t *testing.T) {
 		refcomputed := reference.Ref{Kind: reference.KindComputed, Name: "version"}
 		reftask := reference.Ref{Kind: reference.KindTask, Name: "deploy"}
 
-		_, err := g.Edge(refcomputed, reftask)
-		assert.NoError(t, err)
+		assert.True(t, g.HasEdge(refcomputed, reftask))
 	})
 
 	t.Run("undefined reference is an error", func(t *testing.T) {

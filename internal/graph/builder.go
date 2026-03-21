@@ -2,19 +2,20 @@ package graph
 
 import (
 	"errors"
+	"fmt"
 
-	"github.com/dominikbraun/graph"
 	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/internal/graph/node"
 	"github.com/nuvrel/errand/internal/playbook"
 	"github.com/nuvrel/errand/internal/reference"
 	"github.com/nuvrel/errand/pkg/ds"
+	"github.com/nuvrel/errand/pkg/ds/dag"
 )
 
 // Builder constructs the dependency graph for a playbook in three phases:
 // populating vertices, collecting references, and connecting edges.
 type Builder struct {
-	graph      Graph
+	graph      *Graph
 	playbook   *playbook.Playbook
 	variables  []*node.Variable
 	computeds  []*node.Computed
@@ -22,13 +23,10 @@ type Builder struct {
 	references map[reference.Ref][]reference.Ref
 }
 
-// NewBuilder returns a Builder for the given playbook backed by a directed,
-// cycle-preventing graph.
+// NewBuilder returns a Builder for the given playbook.
 func NewBuilder(pb *playbook.Playbook) *Builder {
-	hash := func(n node.Node) reference.Ref { return n.Ref() }
-
 	return &Builder{
-		graph:      graph.New(hash, graph.Directed(), graph.PreventCycles()),
+		graph:      dag.New[reference.Ref, node.Node](),
 		playbook:   pb,
 		variables:  make([]*node.Variable, 0, len(pb.Variables)),
 		computeds:  make([]*node.Computed, 0, len(pb.Computeds)),
@@ -39,7 +37,7 @@ func NewBuilder(pb *playbook.Playbook) *Builder {
 
 // Build populates vertices, collects references, and connects edges. It stops
 // and returns nil with diagnostics if any phase fails.
-func (b *Builder) Build() (Graph, hcl.Diagnostics) {
+func (b *Builder) Build() (*Graph, hcl.Diagnostics) {
 	var (
 		diags hcl.Diagnostics
 	)
@@ -64,22 +62,24 @@ func (b *Builder) collectReferences() hcl.Diagnostics {
 		diags hcl.Diagnostics
 	)
 
-	for _, computed := range b.computeds {
-		refs, d := computed.References()
+	diags = diags.Extend(collectRefs(b.computeds, b.references))
+	diags = diags.Extend(collectRefs(b.tasks, b.references))
+
+	return diags
+}
+
+func collectRefs[N node.Referencer](nodes []N, refs map[reference.Ref][]reference.Ref) hcl.Diagnostics {
+	var (
+		diags hcl.Diagnostics
+	)
+
+	for _, n := range nodes {
+		r, d := n.References()
 		if diags = diags.Extend(d); d.HasErrors() {
 			continue
 		}
 
-		b.references[computed.Ref()] = refs
-	}
-
-	for _, task := range b.tasks {
-		refs, d := task.References()
-		if diags = diags.Extend(d); d.HasErrors() {
-			continue
-		}
-
-		b.references[task.Ref()] = refs
+		refs[n.Ref()] = r
 	}
 
 	return diags
@@ -102,9 +102,9 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 			unique.Add(ref)
 
 			switch err := b.graph.AddEdge(ref, n.Ref()); {
-			case errors.Is(err, graph.ErrEdgeAlreadyExists):
+			case errors.Is(err, dag.ErrEdgeAlreadyExists):
 				continue
-			case errors.Is(err, graph.ErrVertexNotFound):
+			case errors.Is(err, dag.ErrVertexNotFound):
 				diags = diags.Append(&hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  "Undefined reference",
@@ -113,7 +113,7 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 				})
 
 				continue
-			case errors.Is(err, graph.ErrEdgeCreatesCycle):
+			case errors.Is(err, dag.ErrCycle):
 				diags = diags.Append(&hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  "Cyclic dependency",
@@ -126,7 +126,7 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 				diags = diags.Append(&hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  "Failed to connect reference",
-					Detail:   "An error occurred while connecting a reference.",
+					Detail:   fmt.Sprintf("An unexpected error occurred while connecting this reference: %s.", err),
 					Subject:  n.DeclRange().Ptr(),
 				})
 			}
@@ -148,21 +148,21 @@ func (b *Builder) populateGraph() {
 	for _, v := range b.playbook.Variables {
 		n := node.NewVariable(v)
 
-		b.graph.AddVertex(n)
+		b.graph.AddVertex(n.Ref(), n)
 		b.variables = append(b.variables, n)
 	}
 
 	for _, c := range b.playbook.Computeds {
 		n := node.NewComputed(c)
 
-		b.graph.AddVertex(n)
+		b.graph.AddVertex(n.Ref(), n)
 		b.computeds = append(b.computeds, n)
 	}
 
 	for _, t := range b.playbook.Tasks {
 		n := node.NewTask(t)
 
-		b.graph.AddVertex(n)
+		b.graph.AddVertex(n.Ref(), n)
 		b.tasks = append(b.tasks, n)
 	}
 }
