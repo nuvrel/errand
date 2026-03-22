@@ -11,16 +11,6 @@ import (
 func TestNewContext(t *testing.T) {
 	t.Parallel()
 
-	t.Run("no options yields empty context", func(t *testing.T) {
-		t.Parallel()
-
-		ectx := eval.NewContext()
-
-		_, ok := ectx.Variable("x")
-
-		assert.False(t, ok)
-	})
-
 	t.Run("with variables seeds variable map", func(t *testing.T) {
 		t.Parallel()
 

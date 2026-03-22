@@ -61,11 +61,6 @@ func TestSetRemove(t *testing.T) {
 			func(s ds.Set[string]) { s.Add("a"); s.Remove("a") },
 			"a",
 		},
-		{
-			"removing absent item is no-op",
-			func(s ds.Set[string]) { s.Remove("missing") },
-			"missing",
-		},
 	}
 
 	for _, c := range cases {

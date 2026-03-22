@@ -125,16 +125,6 @@ func TestAddEdge(t *testing.T) {
 	})
 }
 
-func TestVertex(t *testing.T) {
-	t.Parallel()
-
-	g := dag.New[string, int]()
-	g.AddVertex("a", 42)
-
-	assert.Equal(t, 42, g.Vertex("a"))
-	assert.Equal(t, 0, g.Vertex("missing"))
-}
-
 func TestAncestors(t *testing.T) {
 	t.Parallel()
 

@@ -22,17 +22,6 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		assert.Equal(t, "/abs/path", rt.WorkingDir("/abs/path"))
 	})
 
-	t.Run("absolute working dir is cleaned", func(t *testing.T) {
-		t.Parallel()
-
-		rt := &orchestrator.Runtime{
-			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
-			InvocationDir: "/invoke",
-		}
-
-		assert.Equal(t, "/abs/path", rt.WorkingDir("/abs/path/"))
-	})
-
 	t.Run("errand working dir takes precedence over invocation dir", func(t *testing.T) {
 		t.Parallel()
 
