@@ -17,8 +17,6 @@ func main() {
 	root := command.NewRoot()
 
 	root.AddCommand(
-		command.NewInit(runnable.NewInit()),
-		command.NewList(runnable.NewList()),
 		command.NewRun(runnable.NewRun()),
 		version.NewCommand(root.OutOrStdout()),
 	)

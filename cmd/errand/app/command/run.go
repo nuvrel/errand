@@ -19,7 +19,6 @@ func NewRun(r cli.Runnable) *cobra.Command {
 
 		flags.StringToStringP(app.FlagVar, "v", nil, "set a variable value (name=value)")
 		flags.Int64P(app.FlagConcurrency, "c", 1, "max concurrent tasks (1 = sequential, 0 = unlimited)")
-		flags.StringP(app.FlagOutput, "o", "raw", "output style (raw, prefixed, discard)")
 	}
 
 	return cmd

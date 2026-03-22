@@ -7,10 +7,7 @@ const Name = "errand"
 const (
 	FlagDir         = "dir"
 	FlagVar         = "var"
-	FlagForce       = "force"
-	FlagNames       = "names"
 	FlagConcurrency = "concurrency"
-	FlagOutput      = "output"
 	FlagEcho        = "echo"
 	FlagExitCode    = "exit-code"
 )
