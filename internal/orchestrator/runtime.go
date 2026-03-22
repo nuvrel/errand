@@ -2,44 +2,35 @@ package orchestrator
 
 import (
 	"cmp"
-	"io"
 	"path/filepath"
 
 	"github.com/nuvrel/errand/internal/eval"
+	"github.com/nuvrel/errand/internal/orchestrator/listener"
 	"github.com/nuvrel/errand/internal/playbook"
 )
 
-// Output provides writers for a task's stdout and stderr streams.
-type Output interface {
-	Stdout() io.Writer
-	Stderr() io.Writer
-}
-
-// Runtime holds shared state that is threaded through node execution.
-// It is passed to Executable, Evaluatable, and Conditional nodes so they can
-// read and write values during graph traversal.
+// Runtime holds the shared execution context passed to every node during a run.
 type Runtime struct {
 	// Playbook is the parsed playbook being executed.
-	Playbook *playbook.Playbook
+	Playbook playbook.Playbook
 
-	// EvalContext is the live evaluation context for HCL expression resolution.
+	// EvalContext is the HCL evaluation context for the playbook.
 	EvalContext *eval.Context
 
-	// Output routes task stdout and stderr during execution.
-	Output Output
+	// Listener is the listener for execution events.
+	Listener listener.Listener
 
 	// InvocationDir is the directory from which errand was invoked.
-	// It is used as the base for resolving relative working directories.
 	InvocationDir string
 }
 
-// WorkingDir resolves the effective working directory.
-func (r *Runtime) WorkingDir(workingDir string) string {
-	dir := cmp.Or(workingDir, r.Playbook.Errand.WorkingDir, r.InvocationDir)
+// WorkingDir resolves the effective working directory for a node.
+func (r *Runtime) WorkingDir(dir string) string {
+	resolved := cmp.Or(dir, r.Playbook.Errand.WorkingDir, r.InvocationDir)
 
-	if filepath.IsAbs(dir) {
-		return filepath.Clean(dir)
+	if filepath.IsAbs(resolved) {
+		return filepath.Clean(resolved)
 	}
 
-	return filepath.Clean(filepath.Join(r.InvocationDir, dir))
+	return filepath.Clean(filepath.Join(r.InvocationDir, resolved))
 }

@@ -11,7 +11,7 @@ import (
 
 // Resolve maps each name in args to a task Ref, returning diagnostics for any
 // name not declared in pb.
-func Resolve(args []string, pb *playbook.Playbook) ([]reference.Ref, hcl.Diagnostics) {
+func Resolve(args []string, pb playbook.Playbook) ([]reference.Ref, hcl.Diagnostics) {
 	declared := ds.NewSet[string](len(pb.Tasks))
 
 	for _, task := range pb.Tasks {

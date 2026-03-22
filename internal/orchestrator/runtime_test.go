@@ -15,7 +15,7 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
 			InvocationDir: "/invoke",
 		}
 
@@ -26,7 +26,7 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
 			InvocationDir: "/invoke",
 		}
 
@@ -37,7 +37,7 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
-			Playbook: &playbook.Playbook{
+			Playbook: playbook.Playbook{
 				Errand: &playbook.Errand{WorkingDir: "/errand"},
 			},
 			InvocationDir: "/invoke",
@@ -50,7 +50,7 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
-			Playbook: &playbook.Playbook{
+			Playbook: playbook.Playbook{
 				Errand: &playbook.Errand{WorkingDir: "/errand"},
 			},
 			InvocationDir: "/invoke",
@@ -63,7 +63,7 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
 			InvocationDir: "/invoke",
 		}
 
@@ -74,7 +74,7 @@ func TestRuntimeWorkingDir(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
 			InvocationDir: "/invoke",
 		}
 

@@ -15,10 +15,10 @@ const FileExtension = ".ern"
 // Load loads a playbook from target, which may be a single playbook file or a
 // directory.
 // Directories are loaded with LoadDir; files are loaded with LoadFile.
-func Load(target string) (*Playbook, hcl.Diagnostics) {
+func Load(target string) (Playbook, hcl.Diagnostics) {
 	info, err := os.Stat(target)
 	if err != nil {
-		return nil, hcl.Diagnostics{
+		return Playbook{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Cannot access playbook path",
@@ -35,17 +35,17 @@ func Load(target string) (*Playbook, hcl.Diagnostics) {
 }
 
 // LoadFile parses a single playbook file and returns the resulting Playbook.
-func LoadFile(path string) (*Playbook, hcl.Diagnostics) {
+func LoadFile(path string) (Playbook, hcl.Diagnostics) {
 	parser := hclparse.NewParser()
 
 	_, diags := parser.ParseHCLFile(path)
 	if diags.HasErrors() {
-		return nil, diags
+		return Playbook{}, diags
 	}
 
 	playbook, d := newParser().parse(parser.Files())
 	if diags = diags.Extend(d); d.HasErrors() {
-		return nil, diags
+		return Playbook{}, diags
 	}
 
 	return playbook, diags
@@ -53,10 +53,10 @@ func LoadFile(path string) (*Playbook, hcl.Diagnostics) {
 
 // LoadDir parses all playbook files in dir and merges them into a single
 // Playbook.
-func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
+func LoadDir(dir string) (Playbook, hcl.Diagnostics) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, hcl.Diagnostics{
+		return Playbook{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Cannot read playbook directory",
@@ -82,7 +82,7 @@ func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
 	}
 
 	if len(files) == 0 {
-		return nil, hcl.Diagnostics{
+		return Playbook{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
 				Summary:  "No playbooks found",
@@ -105,12 +105,12 @@ func LoadDir(dir string) (*Playbook, hcl.Diagnostics) {
 	}
 
 	if diags.HasErrors() {
-		return nil, diags
+		return Playbook{}, diags
 	}
 
 	playbook, d := newParser().parse(parser.Files())
 	if diags = diags.Extend(d); d.HasErrors() {
-		return nil, diags
+		return Playbook{}, diags
 	}
 
 	return playbook, diags

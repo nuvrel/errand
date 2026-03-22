@@ -3,6 +3,7 @@ package node
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/internal/orchestrator"
@@ -73,17 +74,12 @@ func (t *Task) References() ([]reference.Ref, hcl.Diagnostics) {
 	return refs, diags
 }
 
-func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) hcl.Diagnostics {
+func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.Diagnostics) {
 	var (
 		diags hcl.Diagnostics
 	)
 
 	dir := rt.WorkingDir(t.concrete.WorkingDir)
-
-	streams := &shell.Streams{
-		Stdout: rt.Output.Stdout(),
-		Stderr: rt.Output.Stderr(),
-	}
 
 	for _, expr := range t.concrete.Commands {
 		value, d := expr.Value(rt.EvalContext.ToHCLEvalContext())
@@ -114,27 +110,40 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) hcl.Diagno
 			continue
 		}
 
-		cmd := &shell.Program{
+		src := converted.AsString()
+
+		rt.Listener.CommandEcho(t.ID(), src)
+
+		prog := &shell.Program{
 			Name: t.ID(),
 			Dir:  dir,
-			Src:  converted.AsString(),
+			Src:  src,
 		}
 
-		switch err := shell.Run(ctx, cmd, streams); {
-		case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
-			return diags
-		case err != nil:
-			diags = diags.Append(&hcl.Diagnostic{
-				Severity: hcl.DiagError,
-				Summary:  "Command execution failed",
-				Detail:   err.Error(),
-				Subject:  expr.Range().Ptr(),
-			})
-			return diags
+		stdout, stderr := rt.Listener.Writers(t.ID())
+
+		{
+			err := shell.Run(ctx, prog, &shell.Streams{Stdout: stdout, Stderr: stderr})
+
+			switch {
+			case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+				return 0, diags
+			case err != nil:
+				code := shell.ExitCodeFrom(err)
+
+				diags = diags.Append(&hcl.Diagnostic{
+					Severity: hcl.DiagError,
+					Summary:  "Command execution failed",
+					Detail:   fmt.Sprintf("command exited with error: %s", err),
+					Subject:  expr.Range().Ptr(),
+				})
+
+				return code, diags
+			}
 		}
 	}
 
-	return diags
+	return 0, diags
 }
 
 func (t *Task) Condition(rt *orchestrator.Runtime) (bool, hcl.Diagnostics) {

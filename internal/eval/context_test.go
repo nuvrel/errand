@@ -14,9 +14,9 @@ func TestNewContext(t *testing.T) {
 	t.Run("no options yields empty context", func(t *testing.T) {
 		t.Parallel()
 
-		ctx := eval.NewContext()
+		ectx := eval.NewContext()
 
-		_, ok := ctx.Variable("x")
+		_, ok := ectx.Variable("x")
 
 		assert.False(t, ok)
 	})
@@ -24,9 +24,9 @@ func TestNewContext(t *testing.T) {
 	t.Run("with variables seeds variable map", func(t *testing.T) {
 		t.Parallel()
 
-		ctx := eval.NewContext(eval.WithVariables(eval.Values{"name": cty.StringVal("calmon")}))
+		ectx := eval.NewContext(eval.WithVariables(eval.Values{"name": cty.StringVal("calmon")}))
 
-		v, ok := ctx.Variable("name")
+		v, ok := ectx.Variable("name")
 
 		assert.True(t, ok)
 		assert.Equal(t, cty.StringVal("calmon"), v)
@@ -35,9 +35,9 @@ func TestNewContext(t *testing.T) {
 	t.Run("with computeds seeds computed map", func(t *testing.T) {
 		t.Parallel()
 
-		ctx := eval.NewContext(eval.WithComputeds(eval.Values{"result": cty.StringVal("ok")}))
+		ectx := eval.NewContext(eval.WithComputeds(eval.Values{"result": cty.StringVal("ok")}))
 
-		v, ok := ctx.Computed("result")
+		v, ok := ectx.Computed("result")
 
 		assert.True(t, ok)
 		assert.Equal(t, cty.StringVal("ok"), v)
@@ -46,9 +46,9 @@ func TestNewContext(t *testing.T) {
 	t.Run("with tasks seeds task map", func(t *testing.T) {
 		t.Parallel()
 
-		ctx := eval.NewContext(eval.WithTasks(eval.Values{"build": cty.StringVal("done")}))
+		ectx := eval.NewContext(eval.WithTasks(eval.Values{"build": cty.StringVal("done")}))
 
-		v, ok := ctx.Task("build")
+		v, ok := ectx.Task("build")
 
 		assert.True(t, ok)
 		assert.Equal(t, cty.StringVal("done"), v)
@@ -58,10 +58,10 @@ func TestNewContext(t *testing.T) {
 func TestSetVariable(t *testing.T) {
 	t.Parallel()
 
-	ctx := eval.NewContext()
-	ctx.SetVariable("region", cty.StringVal("sa-east-1"))
+	ectx := eval.NewContext()
+	ectx.SetVariable("region", cty.StringVal("sa-east-1"))
 
-	v, ok := ctx.Variable("region")
+	v, ok := ectx.Variable("region")
 
 	assert.True(t, ok)
 	assert.Equal(t, cty.StringVal("sa-east-1"), v)
@@ -70,10 +70,10 @@ func TestSetVariable(t *testing.T) {
 func TestSetComputed(t *testing.T) {
 	t.Parallel()
 
-	ctx := eval.NewContext()
-	ctx.SetComputed("hash", cty.StringVal("abc123"))
+	ectx := eval.NewContext()
+	ectx.SetComputed("hash", cty.StringVal("abc123"))
 
-	v, ok := ctx.Computed("hash")
+	v, ok := ectx.Computed("hash")
 
 	assert.True(t, ok)
 	assert.Equal(t, cty.StringVal("abc123"), v)
@@ -82,10 +82,10 @@ func TestSetComputed(t *testing.T) {
 func TestSetTask(t *testing.T) {
 	t.Parallel()
 
-	ctx := eval.NewContext()
-	ctx.SetTask("build", cty.StringVal("done"))
+	ectx := eval.NewContext()
+	ectx.SetTask("build", cty.StringVal("done"))
 
-	v, ok := ctx.Task("build")
+	v, ok := ectx.Task("build")
 
 	assert.True(t, ok)
 	assert.Equal(t, cty.StringVal("done"), v)
@@ -94,13 +94,13 @@ func TestSetTask(t *testing.T) {
 func TestToHCLEvalContext(t *testing.T) {
 	t.Parallel()
 
-	ctx := eval.NewContext(
+	ectx := eval.NewContext(
 		eval.WithVariables(eval.Values{"name": cty.StringVal("calmon")}),
 		eval.WithComputeds(eval.Values{"result": cty.StringVal("ok")}),
 		eval.WithTasks(eval.Values{"build": cty.StringVal("done")}),
 	)
 
-	hcl := ctx.ToHCLEvalContext()
+	hcl := ectx.ToHCLEvalContext()
 
 	assert.Equal(t, cty.StringVal("calmon"), hcl.Variables["var"].GetAttr("name"))
 	assert.Equal(t, cty.StringVal("ok"), hcl.Variables["computed"].GetAttr("result"))

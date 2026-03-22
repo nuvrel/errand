@@ -18,7 +18,7 @@ func TestBuild(t *testing.T) {
 	t.Run("empty playbook yields empty graph", func(t *testing.T) {
 		t.Parallel()
 
-		g, diags := graph.NewBuilder(&playbook.Playbook{}).Build()
+		g, diags := graph.NewBuilder(playbook.Playbook{}).Build()
 
 		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Equal(t, 0, g.Len())
@@ -27,7 +27,7 @@ func TestBuild(t *testing.T) {
 	t.Run("variable is added as a vertex", func(t *testing.T) {
 		t.Parallel()
 
-		pb := &playbook.Playbook{
+		pb := playbook.Playbook{
 			Variables: []*playbook.Variable{{Name: "region"}},
 		}
 
@@ -42,7 +42,7 @@ func TestBuild(t *testing.T) {
 
 		expr, _ := hclsyntax.ParseExpression([]byte("var.region"), "", hcl.InitialPos)
 
-		pb := &playbook.Playbook{
+		pb := playbook.Playbook{
 			Variables: []*playbook.Variable{{Name: "region"}},
 			Computeds: []*playbook.Computed{{Name: "result", Expression: expr}},
 		}
@@ -63,7 +63,7 @@ func TestBuild(t *testing.T) {
 		exprcomputed, _ := hclsyntax.ParseExpression([]byte(`"v1.0"`), "", hcl.InitialPos)
 		exprcmd, _ := hclsyntax.ParseExpression([]byte("computed.version"), "", hcl.InitialPos)
 
-		pb := &playbook.Playbook{
+		pb := playbook.Playbook{
 			Computeds: []*playbook.Computed{{Name: "version", Expression: exprcomputed}},
 			Tasks:     []*playbook.Task{{Name: "deploy", Commands: []hcl.Expression{exprcmd}}},
 		}
@@ -83,7 +83,7 @@ func TestBuild(t *testing.T) {
 
 		expr, _ := hclsyntax.ParseExpression([]byte("var.missing"), "", hcl.InitialPos)
 
-		pb := &playbook.Playbook{
+		pb := playbook.Playbook{
 			Computeds: []*playbook.Computed{{Name: "result", Expression: expr}},
 		}
 
@@ -98,7 +98,7 @@ func TestBuild(t *testing.T) {
 		expra, _ := hclsyntax.ParseExpression([]byte("computed.b"), "", hcl.InitialPos)
 		exprb, _ := hclsyntax.ParseExpression([]byte("computed.a"), "", hcl.InitialPos)
 
-		pb := &playbook.Playbook{
+		pb := playbook.Playbook{
 			Computeds: []*playbook.Computed{
 				{Name: "a", Expression: expra},
 				{Name: "b", Expression: exprb},

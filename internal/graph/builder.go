@@ -16,7 +16,7 @@ import (
 // populating vertices, collecting references, and connecting edges.
 type Builder struct {
 	graph      *Graph
-	playbook   *playbook.Playbook
+	playbook   playbook.Playbook
 	variables  []*node.Variable
 	computeds  []*node.Computed
 	tasks      []*node.Task
@@ -24,7 +24,7 @@ type Builder struct {
 }
 
 // NewBuilder returns a Builder for the given playbook.
-func NewBuilder(pb *playbook.Playbook) *Builder {
+func NewBuilder(pb playbook.Playbook) *Builder {
 	return &Builder{
 		graph:      dag.New[reference.Ref, node.Node](),
 		playbook:   pb,

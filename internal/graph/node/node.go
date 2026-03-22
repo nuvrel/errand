@@ -24,11 +24,12 @@ type Referencer interface {
 	References() ([]reference.Ref, hcl.Diagnostics)
 }
 
-// Executable is a Node that can be run, producing diagnostics on failure.
+// Executable is a Node that can run shell commands.
+// It returns the shell exit code and any diagnostics produced during execution.
 type Executable interface {
 	Node
 
-	Execute(context.Context, *orchestrator.Runtime) hcl.Diagnostics
+	Execute(context.Context, *orchestrator.Runtime) (int, hcl.Diagnostics)
 }
 
 // Conditional is a Node whose execution is guarded by a boolean condition.

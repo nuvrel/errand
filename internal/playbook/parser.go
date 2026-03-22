@@ -26,7 +26,7 @@ func newParser() *parser {
 	}
 }
 
-func (p *parser) parse(fs Files) (*Playbook, hcl.Diagnostics) {
+func (p *parser) parse(fs Files) (Playbook, hcl.Diagnostics) {
 	bodies := make([]hcl.Body, 0, len(fs))
 
 	for _, f := range fs {
@@ -37,7 +37,7 @@ func (p *parser) parse(fs Files) (*Playbook, hcl.Diagnostics) {
 
 	content, diags := body.Content(PlaybookSchema())
 
-	playbook := &Playbook{
+	playbook := Playbook{
 		Files: fs,
 	}
 
@@ -95,7 +95,7 @@ func (p *parser) parse(fs Files) (*Playbook, hcl.Diagnostics) {
 	}
 
 	if diags.HasErrors() {
-		return nil, diags
+		return Playbook{}, diags
 	}
 
 	return playbook, diags

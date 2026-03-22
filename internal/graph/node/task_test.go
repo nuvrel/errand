@@ -5,12 +5,14 @@ import (
 	"context"
 	"io"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/nuvrel/errand/internal/eval"
 	"github.com/nuvrel/errand/internal/graph/node"
 	"github.com/nuvrel/errand/internal/orchestrator"
+	"github.com/nuvrel/errand/internal/orchestrator/listener"
 	"github.com/nuvrel/errand/internal/playbook"
 	"github.com/nuvrel/errand/internal/reference"
 	"github.com/nuvrel/errand/pkg/unittest"
@@ -19,16 +21,18 @@ import (
 )
 
 var (
-	_ orchestrator.Output = (*output)(nil)
+	_ listener.Listener = (*capturing)(nil)
 )
 
-type output struct {
-	stdout bytes.Buffer
-	stderr bytes.Buffer
+type capturing struct {
+	out bytes.Buffer
+	err bytes.Buffer
 }
 
-func (o *output) Stdout() io.Writer { return &o.stdout }
-func (o *output) Stderr() io.Writer { return &o.stderr }
+func (c *capturing) Writers(string) (io.Writer, io.Writer)               { return &c.out, &c.err }
+func (c *capturing) CommandEcho(string, string)                          {}
+func (c *capturing) NodeFinished(string, time.Duration, hcl.Diagnostics) {}
+func (c *capturing) output() string                                      { return c.out.String() }
 
 func TestTaskReferences(t *testing.T) {
 	t.Parallel()
@@ -126,17 +130,19 @@ func TestTaskReferences(t *testing.T) {
 func TestTaskCondition(t *testing.T) {
 	t.Parallel()
 
+	ectx := eval.NewContext(
+		eval.WithVariables(eval.Values{"_": cty.StringVal("")}),
+		eval.WithComputeds(eval.Values{"_": cty.StringVal("")}),
+		eval.WithTasks(eval.Values{"_": cty.StringVal("")}),
+	)
+
 	t.Run("nil condition", func(t *testing.T) {
 		t.Parallel()
 
 		task := node.NewTask(&playbook.Task{Name: "build"})
 
 		rt := &orchestrator.Runtime{
-			EvalContext: eval.NewContext(
-				eval.WithVariables(eval.Values{"_": cty.StringVal("")}),
-				eval.WithComputeds(eval.Values{"_": cty.StringVal("")}),
-				eval.WithTasks(eval.Values{"_": cty.StringVal("")}),
-			),
+			EvalContext: ectx,
 		}
 
 		ok, diags := task.Condition(rt)
@@ -153,11 +159,7 @@ func TestTaskCondition(t *testing.T) {
 		task := node.NewTask(&playbook.Task{Name: "build", Condition: expr})
 
 		rt := &orchestrator.Runtime{
-			EvalContext: eval.NewContext(
-				eval.WithVariables(eval.Values{"_": cty.StringVal("")}),
-				eval.WithComputeds(eval.Values{"_": cty.StringVal("")}),
-				eval.WithTasks(eval.Values{"_": cty.StringVal("")}),
-			),
+			EvalContext: ectx,
 		}
 
 		ok, diags := task.Condition(rt)
@@ -174,11 +176,7 @@ func TestTaskCondition(t *testing.T) {
 		task := node.NewTask(&playbook.Task{Name: "build", Condition: expr})
 
 		rt := &orchestrator.Runtime{
-			EvalContext: eval.NewContext(
-				eval.WithVariables(eval.Values{"_": cty.StringVal("")}),
-				eval.WithComputeds(eval.Values{"_": cty.StringVal("")}),
-				eval.WithTasks(eval.Values{"_": cty.StringVal("")}),
-			),
+			EvalContext: ectx,
 		}
 
 		ok, diags := task.Condition(rt)
@@ -195,11 +193,7 @@ func TestTaskCondition(t *testing.T) {
 		task := node.NewTask(&playbook.Task{Name: "build", Condition: expr})
 
 		rt := &orchestrator.Runtime{
-			EvalContext: eval.NewContext(
-				eval.WithVariables(eval.Values{"_": cty.StringVal("")}),
-				eval.WithComputeds(eval.Values{"_": cty.StringVal("")}),
-				eval.WithTasks(eval.Values{"_": cty.StringVal("")}),
-			),
+			EvalContext: ectx,
 		}
 
 		_, diags := task.Condition(rt)
@@ -211,7 +205,7 @@ func TestTaskCondition(t *testing.T) {
 func TestTaskExecute(t *testing.T) {
 	t.Parallel()
 
-	ctx := eval.NewContext(
+	ectx := eval.NewContext(
 		eval.WithVariables(eval.Values{"_": cty.StringVal("")}),
 		eval.WithComputeds(eval.Values{"_": cty.StringVal("")}),
 		eval.WithTasks(eval.Values{"_": cty.StringVal("")}),
@@ -227,19 +221,19 @@ func TestTaskExecute(t *testing.T) {
 			Commands: []hcl.Expression{cmd},
 		})
 
-		out := &output{}
+		listener := &capturing{}
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
+			EvalContext:   ectx,
+			Listener:      listener,
 			InvocationDir: t.TempDir(),
-			EvalContext:   ctx,
-			Output:        out,
 		}
 
-		diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(context.Background(), rt)
 
 		assert.False(t, diags.HasErrors(), diags.Error())
-		assert.Contains(t, out.stdout.String(), "hello")
+		assert.Contains(t, listener.output(), "hello")
 	})
 
 	t.Run("command failure produces a diag", func(t *testing.T) {
@@ -253,13 +247,13 @@ func TestTaskExecute(t *testing.T) {
 		})
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
+			EvalContext:   ectx,
+			Listener:      &listener.Noop{},
 			InvocationDir: t.TempDir(),
-			EvalContext:   ctx,
-			Output:        &output{},
 		}
 
-		diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(context.Background(), rt)
 
 		unittest.AssertDiagHasError(t, diags, "Command execution failed")
 	})
@@ -275,18 +269,18 @@ func TestTaskExecute(t *testing.T) {
 			Commands: []hcl.Expression{fail, second},
 		})
 
-		out := &output{}
+		listener := &capturing{}
 
 		rt := &orchestrator.Runtime{
-			Playbook:      &playbook.Playbook{Errand: &playbook.Errand{}},
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
+			EvalContext:   ectx,
+			Listener:      listener,
 			InvocationDir: t.TempDir(),
-			EvalContext:   ctx,
-			Output:        out,
 		}
 
-		diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(context.Background(), rt)
 
 		assert.Len(t, diags, 1)
-		assert.Empty(t, out.stdout.String())
+		assert.Empty(t, listener.output())
 	})
 }

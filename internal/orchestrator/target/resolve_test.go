@@ -13,7 +13,7 @@ import (
 func TestResolve(t *testing.T) {
 	t.Parallel()
 
-	pb := &playbook.Playbook{
+	pb := playbook.Playbook{
 		Tasks: []*playbook.Task{
 			{Name: "build"},
 			{Name: "test"},
