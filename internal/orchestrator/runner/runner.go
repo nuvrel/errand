@@ -20,13 +20,13 @@ type completion struct {
 // Runner executes a subgraph of nodes in dependency order using a bounded
 // worker pool.
 type Runner struct {
-	graph       graph.Graph
+	graph       *graph.Graph
 	runtime     *orchestrator.Runtime
 	concurrency int
 }
 
 // New creates a Runner for the given graph and runtime.
-func New(g graph.Graph, rt *orchestrator.Runtime, concurrency int) *Runner {
+func New(g *graph.Graph, rt *orchestrator.Runtime, concurrency int) *Runner {
 	return &Runner{
 		graph:       g,
 		runtime:     rt,
@@ -156,7 +156,6 @@ func (r *Runner) execute(ctx context.Context, n node.Node) orchestrator.Result {
 		v.Noop()
 
 		return orchestrator.Result{Name: n.ID()}
-
 	case node.Evaluatable:
 		diags := v.Evaluate(r.runtime)
 		elapsed := time.Since(start)
@@ -168,7 +167,6 @@ func (r *Runner) execute(ctx context.Context, n node.Node) orchestrator.Result {
 			Elapsed: elapsed,
 			Failed:  diags.HasErrors(),
 		}
-
 	case node.Executable:
 		code, diags := v.Execute(ctx, r.runtime)
 		elapsed := time.Since(start)

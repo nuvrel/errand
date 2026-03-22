@@ -11,4 +11,6 @@ const (
 	FlagNames       = "names"
 	FlagConcurrency = "concurrency"
 	FlagOutput      = "output"
+	FlagEcho        = "echo"
+	FlagExitCode    = "exit-code"
 )

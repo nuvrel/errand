@@ -47,7 +47,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
@@ -81,7 +81,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
@@ -118,7 +118,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
@@ -155,7 +155,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "test"}},
 		)
 
@@ -189,7 +189,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{
 				{Kind: reference.KindTask, Name: "broken"},
 				{Kind: reference.KindTask, Name: "independent"},
@@ -231,7 +231,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "downstream"}},
 		)
 
@@ -280,7 +280,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(context.Background(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "c"}},
 		)
 
@@ -314,7 +314,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(ctx,
+		results := runner.New(g, rt, 0).Run(ctx,
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
@@ -342,7 +342,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(*g, rt, 0).Run(context.Background(), nil)
+		results := runner.New(g, rt, 0).Run(context.Background(), nil)
 
 		assert.Empty(t, results)
 	})
