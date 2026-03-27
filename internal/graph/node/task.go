@@ -12,6 +12,7 @@ import (
 	"github.com/nuvrel/errand/pkg/shell"
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/convert"
+	"mvdan.cc/sh/v3/syntax"
 )
 
 var (
@@ -125,16 +126,27 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.
 		{
 			err := shell.Run(ctx, prog, &shell.Streams{Stdout: stdout, Stderr: stderr})
 
-			switch {
-			case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 				return 0, diags
-			case err != nil:
+			}
+
+			if _, ok := errors.AsType[syntax.ParseError](err); ok {
+				diags = diags.Append(&hcl.Diagnostic{
+					Severity: hcl.DiagError,
+					Summary:  "The command could not be parsed",
+					Subject:  expr.Range().Ptr(),
+				})
+
+				return 1, diags
+			}
+
+			if err != nil {
 				code := shell.ExitCodeFrom(err)
 
 				diags = diags.Append(&hcl.Diagnostic{
 					Severity: hcl.DiagError,
-					Summary:  "Command execution failed",
-					Detail:   fmt.Sprintf("command exited with error: %s", err),
+					Summary:  "Command failed",
+					Detail:   fmt.Sprintf("The command exited with status %d.", code),
 					Subject:  expr.Range().Ptr(),
 				})
 

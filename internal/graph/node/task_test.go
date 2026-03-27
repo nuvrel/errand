@@ -255,7 +255,29 @@ func TestTaskExecute(t *testing.T) {
 
 		_, diags := task.Execute(context.Background(), rt)
 
-		unittest.AssertDiagHasError(t, diags, "Command execution failed")
+		unittest.AssertDiagHasError(t, diags, "Command failed")
+	})
+
+	t.Run("invalid shell syntax produces a diag", func(t *testing.T) {
+		t.Parallel()
+
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo 'unclosed"`), "", hcl.InitialPos)
+
+		task := node.NewTask(&playbook.Task{
+			Name:     "build",
+			Commands: []hcl.Expression{cmd},
+		})
+
+		rt := &orchestrator.Runtime{
+			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
+			EvalContext:   ectx,
+			Listener:      &listener.Noop{},
+			InvocationDir: t.TempDir(),
+		}
+
+		_, diags := task.Execute(context.Background(), rt)
+
+		unittest.AssertDiagHasError(t, diags, "The command could not be parsed")
 	})
 
 	t.Run("stops at first command failure", func(t *testing.T) {

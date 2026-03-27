@@ -19,6 +19,8 @@ func NewRun(r cli.Runnable) *cobra.Command {
 
 		flags.StringToStringP(app.FlagVar, "v", nil, "set a variable value (name=value)")
 		flags.Int64P(app.FlagConcurrency, "c", 1, "max concurrent tasks (1 = sequential, 0 = unlimited)")
+		flags.BoolP(app.FlagEcho, "e", true, "echo commands before executing")
+		flags.BoolP(app.FlagExitCode, "x", false, "forward exit code of failed tasks")
 	}
 
 	return cmd

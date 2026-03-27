@@ -58,3 +58,24 @@ type (
 		DeclRange   hcl.Range
 	}
 )
+
+// WorkingDir returns the playbook-level working directory, or an empty string
+// when no errand block is declared.
+func (p Playbook) WorkingDir() string {
+	if p.Errand != nil {
+		return p.Errand.WorkingDir
+	}
+
+	return ""
+}
+
+// TaskNames returns the names of all tasks in declaration order.
+func (p *Playbook) TaskNames() []string {
+	names := make([]string, len(p.Tasks))
+
+	for i, t := range p.Tasks {
+		names[i] = t.Name
+	}
+
+	return names
+}

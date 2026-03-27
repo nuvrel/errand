@@ -1,4 +1,4 @@
-package render
+package renderer
 
 import (
 	"github.com/hashicorp/hcl/v2"

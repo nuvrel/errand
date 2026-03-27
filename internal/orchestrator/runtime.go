@@ -26,7 +26,7 @@ type Runtime struct {
 
 // WorkingDir resolves the effective working directory for a node.
 func (r *Runtime) WorkingDir(dir string) string {
-	resolved := cmp.Or(dir, r.Playbook.Errand.WorkingDir, r.InvocationDir)
+	resolved := cmp.Or(dir, r.Playbook.WorkingDir(), r.InvocationDir)
 
 	if filepath.IsAbs(resolved) {
 		return filepath.Clean(resolved)

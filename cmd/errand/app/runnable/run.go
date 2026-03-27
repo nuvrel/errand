@@ -7,8 +7,9 @@ import (
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/cmd/errand/app"
-	"github.com/nuvrel/errand/cmd/errand/app/format"
-	"github.com/nuvrel/errand/cmd/errand/app/render"
+	"github.com/nuvrel/errand/cmd/errand/app/ui/format"
+	"github.com/nuvrel/errand/cmd/errand/app/ui/render/renderer"
+	"github.com/nuvrel/errand/cmd/errand/app/ui/theme"
 	"github.com/nuvrel/errand/internal/eval"
 	"github.com/nuvrel/errand/internal/eval/variable"
 	"github.com/nuvrel/errand/internal/graph"
@@ -41,10 +42,14 @@ func NewRun() cli.Runnable {
 			return fmt.Errorf("get working directory: %w", err)
 		}
 
-		renderer := render.NewText(cmd.ErrOrStderr())
+		t := theme.New()
+		c := theme.DiagConfig(t)
+
+		rdr := renderer.NewStyled(cmd.ErrOrStderr(), t, c)
+		lst := format.NewPrefixed(cmd.OutOrStdout(), cmd.ErrOrStderr(), echo, t, c)
 
 		fail := func(diags hcl.Diagnostics) error {
-			renderer.Diagnostics(diags)
+			rdr.Diagnostics(diags)
 
 			return &cli.SilentExit{Code: 1}
 		}
@@ -53,6 +58,10 @@ func NewRun() cli.Runnable {
 		if diags.HasErrors() {
 			return fail(diags)
 		}
+
+		rdr.SetFiles(pb.Files)
+		lst.SetFiles(pb.Files)
+		lst.SetNames(pb.TaskNames())
 
 		vars, diags := variable.PrepareValues(pb.Variables, cli.Values(vals))
 		if diags.HasErrors() {
@@ -69,8 +78,6 @@ func NewRun() cli.Runnable {
 			return fail(diags)
 		}
 
-		lst := format.NewPrefixed(cmd.OutOrStdout(), cmd.ErrOrStderr(), echo)
-
 		rt := &orchestrator.Runtime{
 			Playbook:      pb,
 			EvalContext:   eval.NewContext(eval.WithVariables(vars)),
@@ -82,7 +89,7 @@ func NewRun() cli.Runnable {
 
 		results := r.Run(cmd.Context(), targets)
 
-		renderer.Finished(results)
+		rdr.Finished(results)
 
 		if !slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Failed }) {
 			return nil
