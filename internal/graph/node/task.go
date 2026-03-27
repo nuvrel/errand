@@ -43,9 +43,9 @@ func (t *Task) DeclRange() hcl.Range {
 	return t.concrete.DeclRange
 }
 
-func (t *Task) References() ([]reference.Ref, hcl.Diagnostics) {
+func (t *Task) References() ([]reference.Located, hcl.Diagnostics) {
 	var (
-		refs  []reference.Ref
+		refs  []reference.Located
 		diags hcl.Diagnostics
 	)
 

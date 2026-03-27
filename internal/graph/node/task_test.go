@@ -69,8 +69,8 @@ func TestTaskReferences(t *testing.T) {
 
 		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Len(t, refs, 1)
-		assert.Equal(t, reference.KindVariable, refs[0].Kind)
-		assert.Equal(t, "enabled", refs[0].Name)
+		assert.Equal(t, reference.KindVariable, refs[0].Ref.Kind)
+		assert.Equal(t, "enabled", refs[0].Ref.Name)
 	})
 
 	t.Run("command reference", func(t *testing.T) {
@@ -87,8 +87,8 @@ func TestTaskReferences(t *testing.T) {
 
 		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Len(t, refs, 1)
-		assert.Equal(t, reference.KindComputed, refs[0].Kind)
-		assert.Equal(t, "version", refs[0].Name)
+		assert.Equal(t, reference.KindComputed, refs[0].Ref.Kind)
+		assert.Equal(t, "version", refs[0].Ref.Name)
 	})
 
 	t.Run("depends_on reference", func(t *testing.T) {
@@ -107,8 +107,8 @@ func TestTaskReferences(t *testing.T) {
 
 		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Len(t, refs, 1)
-		assert.Equal(t, reference.KindTask, refs[0].Kind)
-		assert.Equal(t, "build", refs[0].Name)
+		assert.Equal(t, reference.KindTask, refs[0].Ref.Kind)
+		assert.Equal(t, "build", refs[0].Ref.Name)
 	})
 
 	t.Run("invalid reference type in command", func(t *testing.T) {

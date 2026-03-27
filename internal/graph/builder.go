@@ -20,7 +20,7 @@ type Builder struct {
 	variables  []*node.Variable
 	computeds  []*node.Computed
 	tasks      []*node.Task
-	references map[reference.Ref][]reference.Ref
+	references map[reference.Ref][]reference.Located
 }
 
 // NewBuilder returns a Builder for the given playbook.
@@ -31,7 +31,7 @@ func NewBuilder(pb playbook.Playbook) *Builder {
 		variables:  make([]*node.Variable, 0, len(pb.Variables)),
 		computeds:  make([]*node.Computed, 0, len(pb.Computeds)),
 		tasks:      make([]*node.Task, 0, len(pb.Tasks)),
-		references: make(map[reference.Ref][]reference.Ref, len(pb.Variables)+len(pb.Computeds)),
+		references: make(map[reference.Ref][]reference.Located, len(pb.Variables)+len(pb.Computeds)),
 	}
 }
 
@@ -68,7 +68,7 @@ func (b *Builder) collectReferences() hcl.Diagnostics {
 	return diags
 }
 
-func collectRefs[N node.Referencer](nodes []N, refs map[reference.Ref][]reference.Ref) hcl.Diagnostics {
+func collectRefs[N node.Referencer](nodes []N, refs map[reference.Ref][]reference.Located) hcl.Diagnostics {
 	var (
 		diags hcl.Diagnostics
 	)
@@ -94,14 +94,14 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 		refs := b.references[n.Ref()]
 		unique := ds.NewSet[reference.Ref](len(refs))
 
-		for _, ref := range refs {
-			if unique.Has(ref) {
+		for _, loc := range refs {
+			if unique.Has(loc.Ref) {
 				continue
 			}
 
-			unique.Add(ref)
+			unique.Add(loc.Ref)
 
-			switch err := b.graph.AddEdge(ref, n.Ref()); {
+			switch err := b.graph.AddEdge(loc.Ref, n.Ref()); {
 			case errors.Is(err, dag.ErrEdgeAlreadyExists):
 				continue
 			case errors.Is(err, dag.ErrVertexNotFound):
@@ -109,7 +109,7 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 					Severity: hcl.DiagError,
 					Summary:  "Undefined reference",
 					Detail:   "Reference points to a node that is not declared.",
-					Subject:  n.DeclRange().Ptr(),
+					Subject:  loc.Range.Ptr(),
 				})
 
 				continue
@@ -118,7 +118,7 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 					Severity: hcl.DiagError,
 					Summary:  "Cyclic dependency",
 					Detail:   "Dependency creates a cycle in the graph.",
-					Subject:  n.DeclRange().Ptr(),
+					Subject:  loc.Range.Ptr(),
 				})
 
 				continue
@@ -127,7 +127,7 @@ func (b *Builder) connectReferences() hcl.Diagnostics {
 					Severity: hcl.DiagError,
 					Summary:  "Failed to connect reference",
 					Detail:   fmt.Sprintf("An unexpected error occurred while connecting this reference: %s.", err),
-					Subject:  n.DeclRange().Ptr(),
+					Subject:  loc.Range.Ptr(),
 				})
 			}
 		}

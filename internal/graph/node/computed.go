@@ -35,7 +35,7 @@ func (c *Computed) DeclRange() hcl.Range {
 	return c.concrete.DeclRange
 }
 
-func (c *Computed) References() ([]reference.Ref, hcl.Diagnostics) {
+func (c *Computed) References() ([]reference.Located, hcl.Diagnostics) {
 	return reference.FromExpr(c.concrete.Expression)
 }
 

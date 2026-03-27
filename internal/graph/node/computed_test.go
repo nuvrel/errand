@@ -19,24 +19,24 @@ func TestComputedReferences(t *testing.T) {
 
 	valid := []struct {
 		expr    string
-		asserts func(*testing.T, []reference.Ref)
+		asserts func(*testing.T, []reference.Located)
 	}{
 		{
 			"var.name",
-			func(t *testing.T, refs []reference.Ref) {
+			func(t *testing.T, refs []reference.Located) {
 				assert.Len(t, refs, 1)
-				assert.Equal(t, reference.KindVariable, refs[0].Kind)
-				assert.Equal(t, "name", refs[0].Name)
+				assert.Equal(t, reference.KindVariable, refs[0].Ref.Kind)
+				assert.Equal(t, "name", refs[0].Ref.Name)
 			},
 		},
 		{
 			"var.foo + var.bar",
-			func(t *testing.T, refs []reference.Ref) {
+			func(t *testing.T, refs []reference.Located) {
 				assert.Len(t, refs, 2)
-				assert.Equal(t, reference.KindVariable, refs[0].Kind)
-				assert.Equal(t, "foo", refs[0].Name)
-				assert.Equal(t, reference.KindVariable, refs[1].Kind)
-				assert.Equal(t, "bar", refs[1].Name)
+				assert.Equal(t, reference.KindVariable, refs[0].Ref.Kind)
+				assert.Equal(t, "foo", refs[0].Ref.Name)
+				assert.Equal(t, reference.KindVariable, refs[1].Ref.Kind)
+				assert.Equal(t, "bar", refs[1].Ref.Name)
 			},
 		},
 	}

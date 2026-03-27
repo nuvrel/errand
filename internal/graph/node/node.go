@@ -21,7 +21,7 @@ type Node interface {
 type Referencer interface {
 	Node
 
-	References() ([]reference.Ref, hcl.Diagnostics)
+	References() ([]reference.Located, hcl.Diagnostics)
 }
 
 // Executable is a Node that can run shell commands.

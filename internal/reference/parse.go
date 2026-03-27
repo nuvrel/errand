@@ -5,9 +5,9 @@ import "github.com/hashicorp/hcl/v2"
 // FromExpr extracts all references from the variables in an HCL expression.
 // Traversals that cannot be resolved into a known reference kind are reported
 // as diagnostics and excluded from the result.
-func FromExpr(expr hcl.Expression) ([]Ref, hcl.Diagnostics) {
+func FromExpr(expr hcl.Expression) ([]Located, hcl.Diagnostics) {
 	var (
-		refs  []Ref
+		refs  []Located
 		diags hcl.Diagnostics
 	)
 
@@ -23,11 +23,13 @@ func FromExpr(expr hcl.Expression) ([]Ref, hcl.Diagnostics) {
 	return refs, diags
 }
 
-// FromTraversal resolves an HCL traversal into a Ref. The traversal must have
-// the form <kind>.<name>, where kind is one of "var", "computed", or "task".
-func FromTraversal(t hcl.Traversal) (Ref, hcl.Diagnostics) {
+// FromTraversal resolves an HCL traversal into a Located reference.
+// The traversal must have the form <kind>.<name>, where kind is one of "var",
+// "computed", or "task".
+// The returned Located carries the traversal's source range.
+func FromTraversal(t hcl.Traversal) (Located, hcl.Diagnostics) {
 	if len(t) < 2 {
-		return Ref{}, hcl.Diagnostics{
+		return Located{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Invalid reference",
@@ -39,7 +41,7 @@ func FromTraversal(t hcl.Traversal) (Ref, hcl.Diagnostics) {
 
 	attr, ok := t[1].(hcl.TraverseAttr)
 	if !ok {
-		return Ref{}, hcl.Diagnostics{
+		return Located{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Invalid reference name",
@@ -49,17 +51,15 @@ func FromTraversal(t hcl.Traversal) (Ref, hcl.Diagnostics) {
 		}
 	}
 
-	root := t.RootName()
-
-	switch root {
+	switch t.RootName() {
 	case "var":
-		return Ref{Kind: KindVariable, Name: attr.Name}, nil
+		return Located{Ref: Ref{Kind: KindVariable, Name: attr.Name}, Range: t.SourceRange()}, nil
 	case "computed":
-		return Ref{Kind: KindComputed, Name: attr.Name}, nil
+		return Located{Ref: Ref{Kind: KindComputed, Name: attr.Name}, Range: t.SourceRange()}, nil
 	case "task":
-		return Ref{Kind: KindTask, Name: attr.Name}, nil
+		return Located{Ref: Ref{Kind: KindTask, Name: attr.Name}, Range: t.SourceRange()}, nil
 	default:
-		return Ref{}, hcl.Diagnostics{
+		return Located{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
 				Summary:  "Invalid reference type",

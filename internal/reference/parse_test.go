@@ -30,11 +30,11 @@ func TestFromTraversal(t *testing.T) {
 			traversal, diags := hclsyntax.ParseTraversalAbs([]byte(c.expr), "", hcl.InitialPos)
 			assert.False(t, diags.HasErrors(), diags.Error())
 
-			ref, diags := reference.FromTraversal(traversal)
+			loc, diags := reference.FromTraversal(traversal)
 			assert.False(t, diags.HasErrors(), diags.Error())
 
-			assert.Equal(t, c.kind, ref.Kind)
-			assert.Equal(t, c.name, ref.Name)
+			assert.Equal(t, c.kind, loc.Ref.Kind)
+			assert.Equal(t, c.name, loc.Ref.Name)
 		})
 	}
 
@@ -64,24 +64,24 @@ func TestFromExpr(t *testing.T) {
 
 	valid := []struct {
 		expr    string
-		asserts func(*testing.T, []reference.Ref)
+		asserts func(*testing.T, []reference.Located)
 	}{
 		{
 			"var.name",
-			func(t *testing.T, refs []reference.Ref) {
+			func(t *testing.T, refs []reference.Located) {
 				assert.Len(t, refs, 1)
-				assert.Equal(t, reference.KindVariable, refs[0].Kind)
-				assert.Equal(t, "name", refs[0].Name)
+				assert.Equal(t, reference.KindVariable, refs[0].Ref.Kind)
+				assert.Equal(t, "name", refs[0].Ref.Name)
 			},
 		},
 		{
 			"var.foo + task.bar",
-			func(t *testing.T, refs []reference.Ref) {
+			func(t *testing.T, refs []reference.Located) {
 				assert.Len(t, refs, 2)
-				assert.Equal(t, reference.KindVariable, refs[0].Kind)
-				assert.Equal(t, "foo", refs[0].Name)
-				assert.Equal(t, reference.KindTask, refs[1].Kind)
-				assert.Equal(t, "bar", refs[1].Name)
+				assert.Equal(t, reference.KindVariable, refs[0].Ref.Kind)
+				assert.Equal(t, "foo", refs[0].Ref.Name)
+				assert.Equal(t, reference.KindTask, refs[1].Ref.Kind)
+				assert.Equal(t, "bar", refs[1].Ref.Name)
 			},
 		},
 	}
