@@ -2,6 +2,7 @@ package eval
 
 import (
 	"github.com/hashicorp/hcl/v2"
+	"github.com/nuvrel/errand/internal/eval/function"
 	"github.com/puzpuzpuz/xsync/v4"
 	"github.com/zclconf/go-cty/cty"
 )
@@ -93,12 +94,13 @@ func (c *Context) Task(name string) (cty.Value, bool) {
 }
 
 // ToHCLEvalContext converts the Context into an HCL evaluation context.
-func (c *Context) ToHCLEvalContext() *hcl.EvalContext {
+func (c *Context) ToHCLEvalContext(workingDir string) *hcl.EvalContext {
 	return &hcl.EvalContext{
 		Variables: Values{
 			"var":      cty.ObjectVal(xsync.ToPlainMap(c.variables)),
 			"computed": cty.ObjectVal(xsync.ToPlainMap(c.computeds)),
 			"task":     cty.ObjectVal(xsync.ToPlainMap(c.tasks)),
 		},
+		Functions: function.Registry(workingDir),
 	}
 }

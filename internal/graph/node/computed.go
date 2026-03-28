@@ -40,7 +40,7 @@ func (c *Computed) References() ([]reference.Located, hcl.Diagnostics) {
 }
 
 func (c *Computed) Evaluate(rt *orchestrator.Runtime) hcl.Diagnostics {
-	val, diags := c.concrete.Expression.Value(rt.EvalContext.ToHCLEvalContext())
+	val, diags := c.concrete.Expression.Value(rt.EvalContext.ToHCLEvalContext(rt.WorkingDir("")))
 	if diags.HasErrors() {
 		return diags
 	}

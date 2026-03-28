@@ -83,7 +83,7 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.
 	dir := rt.WorkingDir(t.concrete.WorkingDir)
 
 	for _, expr := range t.concrete.Commands {
-		value, d := expr.Value(rt.EvalContext.ToHCLEvalContext())
+		value, d := expr.Value(rt.EvalContext.ToHCLEvalContext(dir))
 		if diags = diags.Extend(d); d.HasErrors() {
 			continue
 		}
@@ -165,7 +165,9 @@ func (t *Task) Condition(rt *orchestrator.Runtime) (bool, hcl.Diagnostics) {
 		return true, nil
 	}
 
-	value, diags := t.concrete.Condition.Value(rt.EvalContext.ToHCLEvalContext())
+	dir := rt.WorkingDir(t.concrete.WorkingDir)
+
+	value, diags := t.concrete.Condition.Value(rt.EvalContext.ToHCLEvalContext(dir))
 	if diags.HasErrors() {
 		return false, diags
 	}

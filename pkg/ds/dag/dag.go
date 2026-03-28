@@ -88,6 +88,7 @@ func (d *DAG[K, V]) Vertex(key K) V {
 // HasVertex reports whether a vertex with the given key exists.
 func (d *DAG[K, V]) HasVertex(key K) bool {
 	_, ok := d.vertices[key]
+
 	return ok
 }
 

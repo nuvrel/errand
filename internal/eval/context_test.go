@@ -90,7 +90,7 @@ func TestToHCLEvalContext(t *testing.T) {
 		eval.WithTasks(eval.Values{"build": cty.StringVal("done")}),
 	)
 
-	hcl := ectx.ToHCLEvalContext()
+	hcl := ectx.ToHCLEvalContext(".")
 
 	assert.Equal(t, cty.StringVal("calmon"), hcl.Variables["var"].GetAttr("name"))
 	assert.Equal(t, cty.StringVal("ok"), hcl.Variables["computed"].GetAttr("result"))
