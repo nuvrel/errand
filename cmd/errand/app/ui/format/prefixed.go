@@ -60,7 +60,7 @@ func (p *Prefixed) SetFiles(files playbook.Files) {
 	p.files = files
 }
 
-func (p *Prefixed) Writers(name string) (io.Writer, io.Writer) {
+func (p *Prefixed) Writers(name string) (io.WriteCloser, io.WriteCloser) {
 	prefix := p.prefix(name)
 	dot := p.theme.Dot.Render("·")
 
@@ -159,6 +159,19 @@ func (l *line) Write(p []byte) (int, error) {
 	}
 
 	return len(p), nil
+}
+
+// Close flushes any remaining buffered bytes as a final prefixed line.
+func (l *line) Close() error {
+	if len(l.buf) == 0 {
+		return nil
+	}
+
+	l.writeLine(string(l.buf))
+
+	l.buf = nil
+
+	return nil
 }
 
 func (l *line) writeLine(text string) {

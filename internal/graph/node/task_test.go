@@ -21,15 +21,26 @@ import (
 )
 
 var (
+	_ io.WriteCloser    = (*closable)(nil)
 	_ listener.Listener = (*capturing)(nil)
 )
+
+type closable struct {
+	buf *bytes.Buffer
+}
+
+func (c closable) Write(p []byte) (int, error) { return c.buf.Write(p) }
+func (c closable) Close() error                { return nil }
 
 type capturing struct {
 	out bytes.Buffer
 	err bytes.Buffer
 }
 
-func (c *capturing) Writers(string) (io.Writer, io.Writer)               { return &c.out, &c.err }
+func (c *capturing) Writers(string) (io.WriteCloser, io.WriteCloser) {
+	return closable{buf: &c.out}, closable{buf: &c.err}
+}
+
 func (c *capturing) CommandEcho(string, string)                          {}
 func (c *capturing) NodeFinished(string, time.Duration, hcl.Diagnostics) {}
 func (c *capturing) output() string                                      { return c.out.String() }

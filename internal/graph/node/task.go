@@ -122,6 +122,8 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.
 		}
 
 		stdout, stderr := rt.Listener.Writers(t.ID())
+		defer stdout.Close()
+		defer stderr.Close()
 
 		{
 			err := shell.Run(ctx, prog, &shell.Streams{Stdout: stdout, Stderr: stderr})

@@ -28,6 +28,7 @@ func TestPrefixed(t *testing.T) {
 
 		out, _ := p.Writers("build")
 		fmt.Fprintln(out, "hello")
+		out.Close()
 
 		assert.Contains(t, stdout.String(), "build")
 		assert.Contains(t, stdout.String(), "·")
@@ -102,5 +103,24 @@ func TestPrefixed(t *testing.T) {
 		})
 
 		assert.Empty(t, stderr.String())
+	})
+
+	t.Run("close flushes partial line without trailing newline", func(t *testing.T) {
+		t.Parallel()
+
+		var (
+			stdout bytes.Buffer
+		)
+
+		th := theme.New()
+		p := format.NewPrefixed(&stdout, &bytes.Buffer{}, false, th, theme.DiagConfig(th))
+		p.SetNames([]string{"build"})
+
+		out, _ := p.Writers("build")
+		fmt.Fprint(out, "partial")
+		out.Close()
+
+		assert.Contains(t, stdout.String(), "build")
+		assert.Contains(t, stdout.String(), "partial")
 	})
 }
