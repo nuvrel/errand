@@ -1,6 +1,7 @@
 package renderer
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"strconv"
@@ -13,7 +14,6 @@ import (
 	"github.com/nuvrel/errand/cmd/errand/app/ui/theme"
 	"github.com/nuvrel/errand/internal/orchestrator"
 	"github.com/nuvrel/errand/internal/playbook"
-	"github.com/nuvrel/errand/pkg/writer"
 )
 
 var (
@@ -51,22 +51,21 @@ func (s *Styled) Diagnostics(diags hcl.Diagnostics) {
 }
 
 func (s *Styled) Finished(results []orchestrator.Result) {
-	w := writer.NewStyled(s.stderr)
-
 	width := s.maxWidth(results)
 	rule := "  " + s.theme.Rule.Render(strings.Repeat("─", 50))
 
-	w.Newline()
-	w.Text(rule)
-	w.Newline()
-	w.Newline()
-
 	var (
+		buf       bytes.Buffer
 		total     time.Duration
 		succeeded int
 		failed    int
 		skipped   int
 	)
+
+	buf.WriteByte('\n')
+	buf.WriteString(rule)
+	buf.WriteByte('\n')
+	buf.WriteByte('\n')
 
 	for _, r := range results {
 		if r.Elapsed == 0 && !r.Skipped {
@@ -84,15 +83,17 @@ func (s *Styled) Finished(results []orchestrator.Result) {
 			succeeded++
 		}
 
-		s.renderResult(w, r, width)
+		s.renderResult(&buf, r, width)
 	}
 
-	w.Newline()
-	w.Text(rule)
-	w.Newline()
-	w.Newline()
+	buf.WriteByte('\n')
+	buf.WriteString(rule)
+	buf.WriteByte('\n')
+	buf.WriteByte('\n')
 
-	s.renderFooter(w, total, succeeded, failed, skipped)
+	s.renderFooter(&buf, total, succeeded, failed, skipped)
+
+	s.stderr.Write(buf.Bytes())
 }
 
 func (s *Styled) maxWidth(results []orchestrator.Result) int {
@@ -111,45 +112,45 @@ func (s *Styled) maxWidth(results []orchestrator.Result) int {
 	return width
 }
 
-func (s *Styled) renderResult(w *writer.Styled, r orchestrator.Result, width int) {
+func (s *Styled) renderResult(buf *bytes.Buffer, r orchestrator.Result, width int) {
 	name := fmt.Sprintf("%-*s", width, r.Name)
 
 	switch {
 	case r.Failed:
-		w.Text("    ")
-		w.Render(s.theme.Fail, "✗")
-		w.Text("  ")
-		w.Render(s.theme.Fail, name)
-		w.Text("  ")
-		w.Render(s.theme.Fail, r.Elapsed.String())
-		w.Newline()
+		buf.WriteString("    ")
+		buf.WriteString(s.theme.Fail.Render("✗"))
+		buf.WriteString("  ")
+		buf.WriteString(s.theme.Fail.Render(name))
+		buf.WriteString("  ")
+		buf.WriteString(s.theme.Fail.Render(r.Elapsed.String()))
+		buf.WriteByte('\n')
 	case r.Skipped:
-		w.Text("    ")
-		w.Render(s.theme.Skip, "–")
-		w.Text("  ")
-		w.Render(s.theme.Skip, name)
-		w.Text("  ")
-		w.Render(s.theme.Skip, "skipped")
-		w.Newline()
+		buf.WriteString("    ")
+		buf.WriteString(s.theme.Skip.Render("–"))
+		buf.WriteString("  ")
+		buf.WriteString(s.theme.Skip.Render(name))
+		buf.WriteString("  ")
+		buf.WriteString(s.theme.Skip.Render("skipped"))
+		buf.WriteByte('\n')
 	default:
-		w.Text("    ")
-		w.Render(s.theme.Ok, "✓")
-		w.Text("  ")
-		w.Render(s.theme.Ok, name)
-		w.Text("  ")
-		w.Render(s.theme.Elapsed, r.Elapsed.String())
-		w.Newline()
+		buf.WriteString("    ")
+		buf.WriteString(s.theme.Ok.Render("✓"))
+		buf.WriteString("  ")
+		buf.WriteString(s.theme.Ok.Render(name))
+		buf.WriteString("  ")
+		buf.WriteString(s.theme.Elapsed.Render(r.Elapsed.String()))
+		buf.WriteByte('\n')
 	}
 }
 
-func (s *Styled) renderFooter(w *writer.Styled, total time.Duration, succeeded, failed, skipped int) {
-	w.Text("  ")
-	w.Render(s.theme.Footer, "total  "+total.String())
-	w.Render(s.theme.Sep, "  ·  ")
-	w.Render(s.theme.Ok, strconv.Itoa(succeeded)+" succeeded")
-	w.Render(s.theme.Sep, "  ·  ")
-	w.Render(s.theme.Fail, strconv.Itoa(failed)+" failed")
-	w.Render(s.theme.Sep, "  ·  ")
-	w.Render(s.theme.Skip, strconv.Itoa(skipped)+" skipped")
-	w.Newline()
+func (s *Styled) renderFooter(buf *bytes.Buffer, total time.Duration, succeeded, failed, skipped int) {
+	buf.WriteString("  ")
+	buf.WriteString(s.theme.Footer.Render("total  " + total.String()))
+	buf.WriteString(s.theme.Sep.Render("  ·  "))
+	buf.WriteString(s.theme.Ok.Render(strconv.Itoa(succeeded) + " succeeded"))
+	buf.WriteString(s.theme.Sep.Render("  ·  "))
+	buf.WriteString(s.theme.Fail.Render(strconv.Itoa(failed) + " failed"))
+	buf.WriteString(s.theme.Sep.Render("  ·  "))
+	buf.WriteString(s.theme.Skip.Render(strconv.Itoa(skipped) + " skipped"))
+	buf.WriteByte('\n')
 }

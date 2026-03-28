@@ -1,13 +1,13 @@
 package render
 
 import (
+	"bytes"
 	"errors"
 	"io"
 
 	"charm.land/fang/v2"
 	"github.com/nuvrel/errand/cmd/errand/app/ui/theme"
 	"github.com/nuvrel/errand/pkg/cli"
-	"github.com/nuvrel/errand/pkg/writer"
 )
 
 // FangHandler returns a fang.ErrorHandler that renders errors using the errand
@@ -18,20 +18,24 @@ func FangHandler(t theme.Theme) fang.ErrorHandler {
 			return
 		}
 
-		s := writer.NewStyled(w)
+		var (
+			buf bytes.Buffer
+		)
 
-		s.Text("  ")
-		s.Render(t.Error.UnsetBold(), "✗")
-		s.Text("  ")
-		s.Render(t.Error, err.Error())
-		s.Newline()
+		buf.WriteString("  ")
+		buf.WriteString(t.Error.UnsetBold().Render("✗"))
+		buf.WriteString("  ")
+		buf.WriteString(t.Error.Render(err.Error()))
+		buf.WriteByte('\n')
 
 		if _, ok := errors.AsType[*cli.UsageError](err); ok {
-			s.Text("  ")
-			s.Render(t.Muted, "↳")
-			s.Text("  ")
-			s.Render(t.Muted, "Try --help for usage.")
-			s.Newline()
+			buf.WriteString("  ")
+			buf.WriteString(t.Muted.Render("↳"))
+			buf.WriteString("  ")
+			buf.WriteString(t.Muted.Render("Try --help for usage."))
+			buf.WriteByte('\n')
 		}
+
+		w.Write(buf.Bytes())
 	}
 }

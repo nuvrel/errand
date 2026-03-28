@@ -14,7 +14,6 @@ import (
 	"github.com/nuvrel/errand/cmd/errand/app/ui/theme"
 	"github.com/nuvrel/errand/internal/orchestrator/listener"
 	"github.com/nuvrel/errand/internal/playbook"
-	"github.com/nuvrel/errand/pkg/writer"
 )
 
 var (
@@ -64,8 +63,8 @@ func (p *Prefixed) Writers(name string) (io.WriteCloser, io.WriteCloser) {
 	prefix := p.prefix(name)
 	dot := p.theme.Dot.Render("·")
 
-	stdout := &line{w: writer.NewStyled(p.stdout), prefix: prefix, dot: dot, style: p.theme.Output}
-	stderr := &line{w: writer.NewStyled(p.stderr), prefix: prefix, dot: dot, style: p.theme.Output}
+	stdout := &line{w: p.stdout, prefix: prefix, dot: dot, style: p.theme.Output}
+	stderr := &line{w: p.stderr, prefix: prefix, dot: dot, style: p.theme.Output}
 
 	return stdout, stderr
 }
@@ -75,13 +74,17 @@ func (p *Prefixed) CommandEcho(name, src string) {
 		return
 	}
 
-	w := writer.NewStyled(p.stderr)
+	var (
+		buf bytes.Buffer
+	)
 
-	w.Text(p.prefix(name))
-	w.Render(p.theme.Sigil, "$")
-	w.Text("  ")
-	w.Render(p.theme.Echo, src)
-	w.Newline()
+	buf.WriteString(p.prefix(name))
+	buf.WriteString(p.theme.Sigil.Render("$"))
+	buf.WriteString("  ")
+	buf.WriteString(p.theme.Echo.Render(src))
+	buf.WriteByte('\n')
+
+	p.stderr.Write(buf.Bytes())
 }
 
 func (p *Prefixed) NodeFinished(name string, _ time.Duration, diags hcl.Diagnostics) {
@@ -106,28 +109,33 @@ func (p *Prefixed) renderErrors(name string, diags hcl.Diagnostics) {
 	p.config.SkipHeader = true
 	p.config.SkipDetail = true
 
-	w := writer.NewStyled(p.stderr)
-	pr := diag.NewPrinter(p.stderr, p.config)
-
 	prefix := p.prefix(name)
 	indent := strings.Repeat(" ", p.pad+4)
 
 	for _, d := range diags {
-		w.Text(prefix)
-		w.Render(p.theme.Error.UnsetBold(), "✗")
-		w.Text("  ")
-		w.Render(p.theme.Error, d.Summary)
-		w.Newline()
+		var (
+			buf bytes.Buffer
+		)
+
+		buf.WriteString(prefix)
+		buf.WriteString(p.theme.Error.UnsetBold().Render("✗"))
+		buf.WriteString("  ")
+		buf.WriteString(p.theme.Error.Render(d.Summary))
+		buf.WriteByte('\n')
 
 		if d.Detail != "" {
-			w.Text(indent)
-			w.Render(p.theme.Muted, "↳")
-			w.Text("  ")
-			w.Render(p.theme.Detail, d.Detail)
-			w.Newline()
+			buf.WriteString(indent)
+			buf.WriteString(p.theme.Muted.Render("↳"))
+			buf.WriteString("  ")
+			buf.WriteString(p.theme.Detail.Render(d.Detail))
+			buf.WriteByte('\n')
 		}
 
+		pr := diag.NewPrinter(&buf, p.config)
+
 		pr.Print(diagnostic.Convert(d, p.files))
+
+		p.stderr.Write(buf.Bytes())
 	}
 }
 
@@ -136,7 +144,7 @@ func (p *Prefixed) prefix(name string) string {
 }
 
 type line struct {
-	w      *writer.Styled
+	w      io.Writer
 	prefix string
 	dot    string
 	style  lipgloss.Style
@@ -175,9 +183,15 @@ func (l *line) Close() error {
 }
 
 func (l *line) writeLine(text string) {
-	l.w.Text(l.prefix)
-	l.w.Text(l.dot)
-	l.w.Text("  ")
-	l.w.Render(l.style, text)
-	l.w.Newline()
+	var (
+		buf bytes.Buffer
+	)
+
+	buf.WriteString(l.prefix)
+	buf.WriteString(l.dot)
+	buf.WriteString("  ")
+	buf.WriteString(l.style.Render(text))
+	buf.WriteByte('\n')
+
+	l.w.Write(buf.Bytes())
 }
