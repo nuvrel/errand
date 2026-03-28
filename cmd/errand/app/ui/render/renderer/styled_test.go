@@ -65,7 +65,7 @@ func TestStyledFinished(t *testing.T) {
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
 
-		r.Finished([]orchestrator.Result{
+		r.Finished(100*time.Millisecond, []orchestrator.Result{
 			{Name: "build", Elapsed: 100 * time.Millisecond},
 		})
 
@@ -84,7 +84,7 @@ func TestStyledFinished(t *testing.T) {
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
 
-		r.Finished([]orchestrator.Result{
+		r.Finished(50*time.Millisecond, []orchestrator.Result{
 			{Name: "deploy", Elapsed: 50 * time.Millisecond, Failed: true},
 		})
 
@@ -103,7 +103,7 @@ func TestStyledFinished(t *testing.T) {
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
 
-		r.Finished([]orchestrator.Result{
+		r.Finished(0, []orchestrator.Result{
 			{Name: "notify", Skipped: true},
 		})
 
@@ -112,7 +112,7 @@ func TestStyledFinished(t *testing.T) {
 		assert.Contains(t, stderr.String(), "skipped")
 	})
 
-	t.Run("footer shows total and counts", func(t *testing.T) {
+	t.Run("footer shows elapsed and counts", func(t *testing.T) {
 		t.Parallel()
 
 		var (
@@ -122,14 +122,15 @@ func TestStyledFinished(t *testing.T) {
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
 
-		r.Finished([]orchestrator.Result{
+		r.Finished(150*time.Millisecond, []orchestrator.Result{
 			{Name: "build", Elapsed: 100 * time.Millisecond},
 			{Name: "deploy", Elapsed: 50 * time.Millisecond, Failed: true},
 			{Name: "notify", Skipped: true},
 		})
 
 		out := stderr.String()
-		assert.Contains(t, out, "total")
+		assert.Contains(t, out, "elapsed")
+		assert.Contains(t, out, "150ms")
 		assert.Contains(t, out, "1 succeeded")
 		assert.Contains(t, out, "1 failed")
 		assert.Contains(t, out, "1 skipped")
@@ -145,7 +146,7 @@ func TestStyledFinished(t *testing.T) {
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
 
-		r.Finished([]orchestrator.Result{
+		r.Finished(0, []orchestrator.Result{
 			{Name: "unreachable"},
 		})
 

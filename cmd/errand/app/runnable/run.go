@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"time"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/cmd/errand/app"
@@ -87,9 +88,11 @@ func NewRun() cli.Runnable {
 
 		r := runner.New(g, rt, concurrency)
 
+		started := time.Now()
 		results := r.Run(cmd.Context(), targets)
+		elapsed := time.Since(started)
 
-		rdr.Finished(results)
+		rdr.Finished(elapsed, results)
 
 		if !slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Failed }) {
 			return nil

@@ -1,6 +1,8 @@
 package renderer
 
 import (
+	"time"
+
 	"github.com/hashicorp/hcl/v2"
 	"github.com/nuvrel/errand/internal/orchestrator"
 )
@@ -11,5 +13,6 @@ type Renderer interface {
 	Diagnostics(diags hcl.Diagnostics)
 
 	// Finished renders the final result summary after all nodes have completed.
-	Finished(results []orchestrator.Result)
+	// The elapsed duration is the wall-clock time of the entire run.
+	Finished(elapsed time.Duration, results []orchestrator.Result)
 }

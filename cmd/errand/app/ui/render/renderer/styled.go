@@ -50,13 +50,12 @@ func (s *Styled) Diagnostics(diags hcl.Diagnostics) {
 	pr.Print(converted...)
 }
 
-func (s *Styled) Finished(results []orchestrator.Result) {
+func (s *Styled) Finished(elapsed time.Duration, results []orchestrator.Result) {
 	width := s.maxWidth(results)
 	rule := "  " + s.theme.Rule.Render(strings.Repeat("─", 50))
 
 	var (
 		buf       bytes.Buffer
-		total     time.Duration
 		succeeded int
 		failed    int
 		skipped   int
@@ -71,8 +70,6 @@ func (s *Styled) Finished(results []orchestrator.Result) {
 		if r.Elapsed == 0 && !r.Skipped {
 			continue
 		}
-
-		total += r.Elapsed
 
 		switch {
 		case r.Failed:
@@ -91,7 +88,7 @@ func (s *Styled) Finished(results []orchestrator.Result) {
 	buf.WriteByte('\n')
 	buf.WriteByte('\n')
 
-	s.renderFooter(&buf, total, succeeded, failed, skipped)
+	s.renderFooter(&buf, elapsed, succeeded, failed, skipped)
 
 	s.stderr.Write(buf.Bytes())
 }
@@ -143,9 +140,9 @@ func (s *Styled) renderResult(buf *bytes.Buffer, r orchestrator.Result, width in
 	}
 }
 
-func (s *Styled) renderFooter(buf *bytes.Buffer, total time.Duration, succeeded, failed, skipped int) {
+func (s *Styled) renderFooter(buf *bytes.Buffer, elapsed time.Duration, succeeded, failed, skipped int) {
 	buf.WriteString("  ")
-	buf.WriteString(s.theme.Footer.Render("total  " + total.String()))
+	buf.WriteString(s.theme.Footer.Render("elapsed  " + elapsed.String()))
 	buf.WriteString(s.theme.Sep.Render("  ·  "))
 	buf.WriteString(s.theme.Ok.Render(strconv.Itoa(succeeded) + " succeeded"))
 	buf.WriteString(s.theme.Sep.Render("  ·  "))
