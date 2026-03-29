@@ -1,6 +1,7 @@
 package orchestrator_test
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/nuvrel/errand/internal/orchestrator"
@@ -11,15 +12,21 @@ import (
 func TestRuntimeWorkingDir(t *testing.T) {
 	t.Parallel()
 
+	base := t.TempDir()
+	invoke := filepath.Join(base, "invoke")
+	errand := filepath.Join(base, "errand")
+
 	t.Run("absolute working dir is returned as-is", func(t *testing.T) {
 		t.Parallel()
 
 		rt := &orchestrator.Runtime{
 			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
-			InvocationDir: "/invoke",
+			InvocationDir: invoke,
 		}
 
-		assert.Equal(t, "/abs/path", rt.WorkingDir("/abs/path"))
+		abs := filepath.Join(base, "abs", "path")
+
+		assert.Equal(t, abs, rt.WorkingDir(abs))
 	})
 
 	t.Run("errand working dir takes precedence over invocation dir", func(t *testing.T) {
@@ -27,12 +34,12 @@ func TestRuntimeWorkingDir(t *testing.T) {
 
 		rt := &orchestrator.Runtime{
 			Playbook: playbook.Playbook{
-				Errand: &playbook.Errand{WorkingDir: "/errand"},
+				Errand: &playbook.Errand{WorkingDir: errand},
 			},
-			InvocationDir: "/invoke",
+			InvocationDir: invoke,
 		}
 
-		assert.Equal(t, "/errand", rt.WorkingDir(""))
+		assert.Equal(t, errand, rt.WorkingDir(""))
 	})
 
 	t.Run("explicit working dir takes precedence over errand working dir", func(t *testing.T) {
@@ -40,12 +47,14 @@ func TestRuntimeWorkingDir(t *testing.T) {
 
 		rt := &orchestrator.Runtime{
 			Playbook: playbook.Playbook{
-				Errand: &playbook.Errand{WorkingDir: "/errand"},
+				Errand: &playbook.Errand{WorkingDir: errand},
 			},
-			InvocationDir: "/invoke",
+			InvocationDir: invoke,
 		}
 
-		assert.Equal(t, "/task", rt.WorkingDir("/task"))
+		task := filepath.Join(base, "task")
+
+		assert.Equal(t, task, rt.WorkingDir(task))
 	})
 
 	t.Run("invocation dir is used when errand working dir is empty", func(t *testing.T) {
@@ -53,10 +62,10 @@ func TestRuntimeWorkingDir(t *testing.T) {
 
 		rt := &orchestrator.Runtime{
 			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
-			InvocationDir: "/invoke",
+			InvocationDir: invoke,
 		}
 
-		assert.Equal(t, "/invoke", rt.WorkingDir(""))
+		assert.Equal(t, invoke, rt.WorkingDir(""))
 	})
 
 	t.Run("relative working dir is joined with invocation dir", func(t *testing.T) {
@@ -64,10 +73,9 @@ func TestRuntimeWorkingDir(t *testing.T) {
 
 		rt := &orchestrator.Runtime{
 			Playbook:      playbook.Playbook{Errand: &playbook.Errand{}},
-			InvocationDir: "/invoke",
+			InvocationDir: invoke,
 		}
 
-		assert.Equal(t, "/invoke/sub/dir", rt.WorkingDir("sub/dir"))
+		assert.Equal(t, filepath.Join(invoke, "sub", "dir"), rt.WorkingDir("sub/dir"))
 	})
-
 }
