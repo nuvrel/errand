@@ -24,9 +24,7 @@ func TestCommand(t *testing.T) {
 
 	root.SetArgs([]string{"version"})
 
-	var (
-		buf bytes.Buffer
-	)
+	var buf bytes.Buffer
 
 	cmd := version.NewCommand(&buf)
 

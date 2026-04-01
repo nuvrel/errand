@@ -6,6 +6,6 @@ import (
 	"github.com/nuvrel/errand/pkg/ds/dag"
 )
 
-// Graph is the directed acyclic dependency graph that connects playbook nodes
-// by their resolved references.
+// Graph is the directed acyclic dependency graph that connects playbook
+// nodes by their resolved [reference.Ref]s.
 type Graph = dag.DAG[reference.Ref, node.Node]

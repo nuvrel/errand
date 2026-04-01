@@ -2,6 +2,7 @@ package version
 
 import "fmt"
 
+//nolint:gochecknoglobals
 var (
 	version = "development"
 	commit  = "none"
@@ -16,13 +17,13 @@ type Version struct {
 	Date    string
 }
 
-// String returns a human-readable representation of the version, commit, and
-// build date.
+// String returns a human-readable representation of the [version], [commit],
+// and [date].
 func (v Version) String() string {
 	return fmt.Sprintf("version %s, commit %s, built at %s.", v.Version, v.Commit, v.Date)
 }
 
-// Get returns the Version populated from build-time linker flags.
+// Get returns the [Version] populated from build-time linker flags.
 func Get() Version {
 	return Version{
 		Version: version,

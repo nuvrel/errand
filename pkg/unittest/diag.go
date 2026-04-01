@@ -7,10 +7,10 @@ import (
 	"github.com/hashicorp/hcl/v2"
 )
 
-// AssertDiagHasError asserts that diags contains at least one error diagnostic
-// with the given summary.
-// On failure it reports the missing summary and logs all summaries present in
-// diags.
+// AssertDiagHasError asserts that diags contains at least one error
+// [hcl.Diagnostic] with the given summary.
+// On failure it reports the missing summary and logs all summaries present
+// in diags.
 func AssertDiagHasError(t *testing.T, diags hcl.Diagnostics, want string) {
 	t.Helper()
 

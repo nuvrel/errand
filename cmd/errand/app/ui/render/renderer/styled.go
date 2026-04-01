@@ -16,11 +16,9 @@ import (
 	"github.com/nuvrel/errand/internal/playbook"
 )
 
-var (
-	_ Renderer = (*Styled)(nil)
-)
+var _ Renderer = (*Styled)(nil)
 
-// Styled is a Renderer that writes styled, colored output to stderr.
+// Styled is a [Renderer] that writes styled, colored output to stderr.
 type Styled struct {
 	stderr io.Writer
 	theme  theme.Theme
@@ -28,7 +26,7 @@ type Styled struct {
 	files  playbook.Files
 }
 
-// NewStyled creates a Styled renderer.
+// NewStyled creates a [Styled] renderer.
 func NewStyled(stderr io.Writer, t theme.Theme, c diag.Config) *Styled {
 	return &Styled{stderr: stderr, theme: t, config: c}
 }
@@ -38,6 +36,7 @@ func (s *Styled) SetFiles(files playbook.Files) {
 	s.files = files
 }
 
+// Diagnostics implements [Renderer].
 func (s *Styled) Diagnostics(diags hcl.Diagnostics) {
 	converted := diagnostic.ConvertAll(diags, s.files)
 
@@ -47,12 +46,13 @@ func (s *Styled) Diagnostics(diags hcl.Diagnostics) {
 
 	pr := diag.NewPrinter(s.stderr, s.config)
 
-	pr.Print(converted...)
+	pr.Print(converted...) //nolint:errcheck
 }
 
+// Finished implements [Renderer].
 func (s *Styled) Finished(elapsed time.Duration, results []orchestrator.Result) {
 	width := s.maxWidth(results)
-	rule := "  " + s.theme.Rule.Render(strings.Repeat("─", 50))
+	rule := "  " + s.theme.Rule.Render(strings.Repeat("─", 50)) //nolint:mnd
 
 	var (
 		buf       bytes.Buffer
@@ -90,7 +90,7 @@ func (s *Styled) Finished(elapsed time.Duration, results []orchestrator.Result) 
 
 	s.renderFooter(&buf, elapsed, succeeded, failed, skipped)
 
-	s.stderr.Write(buf.Bytes())
+	s.stderr.Write(buf.Bytes()) //nolint:errcheck
 }
 
 func (s *Styled) maxWidth(results []orchestrator.Result) int {

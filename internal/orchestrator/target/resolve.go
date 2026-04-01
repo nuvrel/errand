@@ -9,8 +9,8 @@ import (
 	"github.com/nuvrel/errand/pkg/ds"
 )
 
-// Resolve maps each name in args to a task Ref, returning diagnostics for any
-// name not declared in pb.
+// Resolve maps each name in args to a task [reference.Ref], returning
+// [hcl.Diagnostics] for any name not declared in [playbook.Playbook].
 func Resolve(args []string, pb playbook.Playbook) ([]reference.Ref, hcl.Diagnostics) {
 	declared := ds.NewSet[string](len(pb.Tasks))
 

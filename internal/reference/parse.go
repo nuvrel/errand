@@ -2,9 +2,10 @@ package reference
 
 import "github.com/hashicorp/hcl/v2"
 
-// FromExpr extracts all references from the variables in an HCL expression.
-// Traversals that cannot be resolved into a known reference kind are reported
-// as diagnostics and excluded from the result.
+// FromExpr extracts all references from the variables in an
+// [hcl.Expression].
+// Traversals that cannot be resolved into a known reference kind are
+// reported as [hcl.Diagnostic] and excluded from the result.
 func FromExpr(expr hcl.Expression) ([]Located, hcl.Diagnostics) {
 	var (
 		refs  []Located
@@ -23,12 +24,12 @@ func FromExpr(expr hcl.Expression) ([]Located, hcl.Diagnostics) {
 	return refs, diags
 }
 
-// FromTraversal resolves an HCL traversal into a Located reference.
-// The traversal must have the form <kind>.<name>, where kind is one of "var",
-// "computed", or "task".
-// The returned Located carries the traversal's source range.
+// FromTraversal resolves an [hcl.Traversal] into a [Located] reference.
+// The traversal must have the form <kind>.<name>, where kind is one of
+// "var", "computed", or "task".
+// The returned [Located] carries the traversal's source range.
 func FromTraversal(t hcl.Traversal) (Located, hcl.Diagnostics) {
-	if len(t) < 2 {
+	if len(t) < 2 { //nolint:mnd
 		return Located{}, hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,

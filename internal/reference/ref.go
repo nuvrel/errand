@@ -23,8 +23,8 @@ type Ref struct {
 	Name string
 }
 
-// Located pairs a Ref with the source range where the reference was written, so
-// diagnostics can point to the exact position.
+// Located pairs a [Ref] with the source range where the reference was
+// written, so [hcl.Diagnostic] can point to the exact position.
 type Located struct {
 	Ref   Ref
 	Range hcl.Range

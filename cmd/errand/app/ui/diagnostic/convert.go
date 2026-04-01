@@ -6,18 +6,17 @@ import (
 	"github.com/nuvrel/errand/internal/playbook"
 )
 
-// Convert translates a single hcl.Diagnostic into a diag.Diagnostic.
-// When files is non-nil and the diagnostic has a source range, a code snippet
-// is attached using the source bytes from the matching file.
+// Convert translates a single [hcl.Diagnostic] into a [diag.Diagnostic].
+// When files is non-nil and the diagnostic has a source range, a code
+// snippet is attached using the source bytes from the matching file.
 func Convert(d *hcl.Diagnostic, files playbook.Files) diag.Diagnostic {
-	var (
-		out diag.Diagnostic
-	)
+	var out diag.Diagnostic
 
+	//nolint:exhaustive
 	switch d.Severity {
 	case hcl.DiagError:
 		out = diag.NewError(d.Summary)
-	default:
+	case hcl.DiagWarning:
 		out = diag.NewWarning(d.Summary)
 	}
 
@@ -42,8 +41,8 @@ func Convert(d *hcl.Diagnostic, files playbook.Files) diag.Diagnostic {
 	return out.Snippet(snippet)
 }
 
-// ConvertAll translates a slice of hcl.Diagnostics into diag.Diagnostics,
-// skipping non-error and non-warning entries.
+// ConvertAll translates a slice of [hcl.Diagnostics] into
+// [diag.Diagnostics], skipping non-error and non-warning entries.
 func ConvertAll(diags hcl.Diagnostics, files playbook.Files) []diag.Diagnostic {
 	out := make([]diag.Diagnostic, 0, len(diags))
 

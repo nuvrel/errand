@@ -10,17 +10,16 @@ import (
 	"github.com/nuvrel/errand/pkg/cli"
 )
 
-// FangHandler returns a fang.ErrorHandler that renders errors using the errand
-// visual language.
+// FangHandler returns a [fang.ErrorHandler] that renders errors using the
+// errand visual language.
 func FangHandler(t theme.Theme) fang.ErrorHandler {
 	return func(w io.Writer, _ fang.Styles, err error) {
-		if _, ok := errors.AsType[*cli.SilentExit](err); ok {
+		//nolint:errcheck
+		if _, ok := errors.AsType[*cli.SilentExitError](err); ok {
 			return
 		}
 
-		var (
-			buf bytes.Buffer
-		)
+		var buf bytes.Buffer
 
 		buf.WriteString("  ")
 		buf.WriteString(t.Error.UnsetBold().Render("✗"))
@@ -28,6 +27,7 @@ func FangHandler(t theme.Theme) fang.ErrorHandler {
 		buf.WriteString(t.Error.Render(err.Error()))
 		buf.WriteByte('\n')
 
+		//nolint:errcheck
 		if _, ok := errors.AsType[*cli.UsageError](err); ok {
 			buf.WriteString("  ")
 			buf.WriteString(t.Muted.Render("↳"))
@@ -36,6 +36,6 @@ func FangHandler(t theme.Theme) fang.ErrorHandler {
 			buf.WriteByte('\n')
 		}
 
-		w.Write(buf.Bytes())
+		w.Write(buf.Bytes()) //nolint:errcheck
 	}
 }

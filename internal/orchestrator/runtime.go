@@ -9,15 +9,16 @@ import (
 	"github.com/nuvrel/errand/internal/playbook"
 )
 
-// Runtime holds the shared execution context passed to every node during a run.
+// Runtime holds the shared execution context passed to every node during a
+// run.
 type Runtime struct {
-	// Playbook is the parsed playbook being executed.
+	// Playbook is the parsed [playbook.Playbook] being executed.
 	Playbook playbook.Playbook
 
-	// EvalContext is the HCL evaluation context for the playbook.
+	// EvalContext is the [hcl.EvalContext] for the playbook.
 	EvalContext *eval.Context
 
-	// Listener is the listener for execution events.
+	// Listener is the [listener.Listener] for execution events.
 	Listener listener.Listener
 
 	// InvocationDir is the directory from which errand was invoked.

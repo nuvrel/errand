@@ -22,8 +22,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// NewRun returns a Runnable that executes the requested tasks from the playbook
-// files.
+// NewRun returns a [cli.Runnable] that executes the requested tasks from the
+// playbook files.
 func NewRun() cli.Runnable {
 	return func(cmd *cobra.Command, args []string) error {
 		names := args
@@ -32,11 +32,11 @@ func NewRun() cli.Runnable {
 			names = []string{"default"}
 		}
 
-		dir, _ := cmd.Flags().GetString(app.FlagDir)
-		vals, _ := cmd.Flags().GetStringToString(app.FlagVar)
-		concurrency, _ := cmd.Flags().GetInt(app.FlagConcurrency)
-		echo, _ := cmd.Flags().GetBool(app.FlagEcho)
-		forward, _ := cmd.Flags().GetBool(app.FlagExitCode)
+		dir, _ := cmd.Flags().GetString(app.FlagDir)              //nolint:errcheck
+		vals, _ := cmd.Flags().GetStringToString(app.FlagVar)     //nolint:errcheck
+		concurrency, _ := cmd.Flags().GetInt(app.FlagConcurrency) //nolint:errcheck
+		echo, _ := cmd.Flags().GetBool(app.FlagEcho)              //nolint:errcheck
+		forward, _ := cmd.Flags().GetBool(app.FlagExitCode)       //nolint:errcheck
 
 		cwd, err := os.Getwd()
 		if err != nil {
@@ -52,7 +52,7 @@ func NewRun() cli.Runnable {
 		fail := func(diags hcl.Diagnostics) error {
 			rdr.Diagnostics(diags)
 
-			return &cli.SilentExit{Code: 1}
+			return &cli.SilentExitError{Code: 1}
 		}
 
 		pb, diags := playbook.LoadDir(dir)

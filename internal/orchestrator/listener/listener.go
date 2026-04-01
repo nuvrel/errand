@@ -12,8 +12,9 @@ import (
 // user.
 type Listener interface {
 	// Writers returns the stdout and stderr writers for a named node.
-	// The runner pipes each command's output through these writers and closes
-	// them after the command finishes to flush any buffered partial lines.
+	// The runner pipes each command's output through these writers and
+	// closes them after the command finishes to flush any buffered partial
+	// lines.
 	Writers(name string) (stdout, stderr io.WriteCloser)
 
 	// CommandEcho is called before a shell command is executed, allowing the

@@ -25,7 +25,7 @@ type Runner struct {
 	concurrency int
 }
 
-// New creates a Runner for the given graph and runtime.
+// New creates a [Runner] for the given graph and runtime.
 func New(g *graph.Graph, rt *orchestrator.Runtime, concurrency int) *Runner {
 	return &Runner{
 		graph:       g,
@@ -34,8 +34,9 @@ func New(g *graph.Graph, rt *orchestrator.Runtime, concurrency int) *Runner {
 	}
 }
 
-// Run executes all ancestors of targets (including the targets themselves) and
-// returns one Result per node that was reached.
+// Run executes all ancestors of [reference.Ref]s (including the targets
+// themselves) and returns one [orchestrator.Result] per node that was
+// reached.
 // It returns nil when targets is empty or resolves to no nodes.
 func (r *Runner) Run(ctx context.Context, targets []reference.Ref) []orchestrator.Result {
 	scope := r.graph.Ancestors(targets)
@@ -52,9 +53,7 @@ func (r *Runner) Run(ctx context.Context, targets []reference.Ref) []orchestrato
 
 	workers := max(r.workers(scope), 1)
 
-	var (
-		wg sync.WaitGroup
-	)
+	var wg sync.WaitGroup
 
 	for range workers {
 		wg.Go(func() {

@@ -1,7 +1,6 @@
 package shell_test
 
 import (
-	"context"
 	"errors"
 	"io"
 	"testing"
@@ -19,7 +18,7 @@ func TestExitCodeFrom(t *testing.T) {
 		prog := &shell.Program{Name: "test", Src: "exit 42"}
 		streams := &shell.Streams{Stdout: io.Discard, Stderr: io.Discard}
 
-		err := shell.Run(context.Background(), prog, streams)
+		err := shell.Run(t.Context(), prog, streams)
 
 		assert.Equal(t, 42, shell.ExitCodeFrom(err))
 	})

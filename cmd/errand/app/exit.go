@@ -6,14 +6,12 @@ import (
 )
 
 // ExitCode resolves the process exit code for a failed run.
-// When exactly one task failed and forward is true, the task's shell exit code
-// is forwarded. When multiple tasks failed, 2 is returned to signal a
+// When exactly one task failed and forward is true, the task's shell exit
+// code is forwarded. When multiple tasks failed, 2 is returned to signal a
 // multi-task failure distinct from any single exit code. Otherwise 1 is
 // returned.
-func ExitCode(results []orchestrator.Result, forward bool) *cli.SilentExit {
-	var (
-		failed []orchestrator.Result
-	)
+func ExitCode(results []orchestrator.Result, forward bool) *cli.SilentExitError {
+	var failed []orchestrator.Result
 
 	for _, r := range results {
 		if r.Failed {
@@ -23,10 +21,11 @@ func ExitCode(results []orchestrator.Result, forward bool) *cli.SilentExit {
 
 	switch {
 	case len(failed) == 1 && forward && failed[0].ExitCode != 0:
-		return &cli.SilentExit{Code: failed[0].ExitCode}
+		return &cli.SilentExitError{Code: failed[0].ExitCode}
+	//nolint:mnd
 	case len(failed) >= 2:
-		return &cli.SilentExit{Code: 2}
+		return &cli.SilentExitError{Code: 2}
 	default:
-		return &cli.SilentExit{Code: 1}
+		return &cli.SilentExitError{Code: 1}
 	}
 }

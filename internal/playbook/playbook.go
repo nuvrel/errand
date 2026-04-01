@@ -16,7 +16,8 @@ type (
 		Files     Files
 	}
 
-	// Files maps each source file path to its parsed HCL representation.
+	// Files maps each source file path to its parsed [hcl.File]
+	// representation.
 	Files map[string]*hcl.File
 
 	// Errand holds the top-level errand block configuration.
@@ -37,7 +38,7 @@ type (
 		DeclRange    hcl.Range
 	}
 
-	// Computed represents a named value derived from an HCL expression,
+	// Computed represents a named value derived from an [hcl.Expression],
 	// evaluated at runtime.
 	Computed struct {
 		Name        string
@@ -47,7 +48,8 @@ type (
 	}
 
 	// Task represents a named unit of work with an ordered list of shell
-	// commands, optional dependencies, and an optional run condition.
+	// commands, optional [hcl.Traversal] dependencies, and an optional run
+	// condition.
 	Task struct {
 		Name        string
 		Description string
@@ -59,9 +61,9 @@ type (
 	}
 )
 
-// WorkingDir returns the playbook-level working directory, or an empty string
-// when no errand block is declared.
-func (p Playbook) WorkingDir() string {
+// WorkingDir returns the playbook-level working directory, or an empty
+// string when no errand block is declared.
+func (p *Playbook) WorkingDir() string {
 	if p.Errand != nil {
 		return p.Errand.WorkingDir
 	}

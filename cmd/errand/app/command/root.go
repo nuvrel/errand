@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// NewRoot returns the root cobra.Command.
+// NewRoot returns the root [cobra.Command].
 func NewRoot() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     app.Name,

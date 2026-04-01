@@ -18,17 +18,15 @@ func TestPrefixed(t *testing.T) {
 	t.Run("writers returns prefixed line writers", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stdout bytes.Buffer
-		)
+		var stdout bytes.Buffer
 
 		th := theme.New()
 		p := format.NewPrefixed(&stdout, &bytes.Buffer{}, false, th, theme.DiagConfig(th))
 		p.SetNames([]string{"build"})
 
 		out, _ := p.Writers("build")
-		fmt.Fprintln(out, "hello")
-		out.Close()
+		fmt.Fprintln(out, "hello") //nolint:errcheck
+		assert.NoError(t, out.Close())
 
 		assert.Contains(t, stdout.String(), "build")
 		assert.Contains(t, stdout.String(), "·")
@@ -38,9 +36,7 @@ func TestPrefixed(t *testing.T) {
 	t.Run("command echo prints to stderr when enabled", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		p := format.NewPrefixed(&bytes.Buffer{}, &stderr, true, th, theme.DiagConfig(th))
@@ -56,9 +52,7 @@ func TestPrefixed(t *testing.T) {
 	t.Run("command echo is silent when disabled", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		p := format.NewPrefixed(&bytes.Buffer{}, &stderr, false, th, theme.DiagConfig(th))
@@ -71,9 +65,7 @@ func TestPrefixed(t *testing.T) {
 	t.Run("node finished renders error diagnostics", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		p := format.NewPrefixed(&bytes.Buffer{}, &stderr, false, th, theme.DiagConfig(th))
@@ -90,9 +82,7 @@ func TestPrefixed(t *testing.T) {
 	t.Run("node finished skips non-error diagnostics", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		p := format.NewPrefixed(&bytes.Buffer{}, &stderr, false, th, theme.DiagConfig(th))
@@ -108,17 +98,15 @@ func TestPrefixed(t *testing.T) {
 	t.Run("close flushes partial line without trailing newline", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stdout bytes.Buffer
-		)
+		var stdout bytes.Buffer
 
 		th := theme.New()
 		p := format.NewPrefixed(&stdout, &bytes.Buffer{}, false, th, theme.DiagConfig(th))
 		p.SetNames([]string{"build"})
 
 		out, _ := p.Writers("build")
-		fmt.Fprint(out, "partial")
-		out.Close()
+		fmt.Fprint(out, "partial") //nolint:errcheck
+		assert.NoError(t, out.Close())
 
 		assert.Contains(t, stdout.String(), "build")
 		assert.Contains(t, stdout.String(), "partial")

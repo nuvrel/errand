@@ -1,0 +1,158 @@
+---
+version: "2"
+
+linters:
+  enable:
+    - asasalint
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - containedctx
+    - contextcheck
+    - decorder
+    - dogsled
+    - durationcheck
+    - embeddedstructfieldcheck
+    - errcheck
+    - errchkjson
+    - errname
+    - errorlint
+    - exhaustive
+    - exptostd
+    - fatcontext
+    - forcetypeassert
+    - funcorder
+    - gocheckcompilerdirectives
+    - gochecknoglobals
+    - gochecknoinits
+    - gocognit
+    - gocritic
+    - gocyclo
+    - godoclint
+    - godot
+    - goprintffuncname
+    - gosec
+    - govet
+    - grouper
+    - iface
+    - inamedparam
+    - interfacebloat
+    - intrange
+    - iotamixing
+    - ireturn
+    - lll
+    - makezero
+    - mirror
+    - misspell
+    - modernize
+    - mnd
+    - musttag
+    - nakedret
+    - nestif
+    - nilerr
+    - nilnil
+    - nlreturn
+    - noctx
+    - nolintlint
+    - nosprintfhostport
+    - paralleltest
+    - perfsprint
+    - prealloc
+    - predeclared
+    - reassign
+    - recvcheck
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - testpackage
+    - unconvert
+    - unparam
+    - unqueryvet
+    - unused
+    - usestdlibvars
+    - usetesting
+    - whitespace
+    - wrapcheck
+    - wsl_v5
+  settings:
+    embeddedstructfieldcheck:
+      forbid-mutex: true
+    errcheck:
+      check-blank: true
+    godoclint:
+      enable:
+        - pkg-doc
+        - single-pkg-doc
+        - start-with-name
+        - deprecated
+        - max-len
+        - no-unused-link
+        - require-stdlib-doclink
+    gosec:
+      excludes:
+        # errcheck
+        - G104
+    grouper:
+      import-require-single-import: true
+    iface:
+      enable:
+        - identical
+        - unused
+        - opaque
+        - unexported
+    nolintlint:
+      require-specific: true
+    reassign:
+      patterns:
+        - .*
+    revive:
+      enable-default-rules: true
+      rules:
+        # staticcheck ST1001
+        - name: dot-imports
+          disabled: true
+        # errname
+        - name: error-naming
+          disabled: true
+        # staticcheck ST1008
+        - name: error-return
+          disabled: true
+        # staticcheck ST1005
+        - name: error-strings
+          disabled: true
+        - name: package-comments
+          disabled: true
+        # staticcheck ST1006 + ST1016
+        - name: receiver-naming
+          disabled: true
+        # govet
+        - name: unreachable-code
+          disabled: true
+        # unparam
+        - name: unused-parameter
+          disabled: true
+    usestdlibvars:
+      time-date-month: true
+      time-month: true
+      time-layout: true
+      crypto-hash: true
+      default-rpc-path: true
+      sql-isolation-level: true
+      tls-signature-scheme: true
+      constant-kind: true
+    usetesting:
+      os-temp-dir: true
+      context-background: true
+      context-todo: true
+    wsl_v5:
+      allow-first-in-block: false
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra-rules: true

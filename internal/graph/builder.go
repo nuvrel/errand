@@ -23,7 +23,7 @@ type Builder struct {
 	references map[reference.Ref][]reference.Located
 }
 
-// NewBuilder returns a Builder for the given playbook.
+// NewBuilder returns a [Builder] for the given [playbook.Playbook].
 func NewBuilder(pb playbook.Playbook) *Builder {
 	return &Builder{
 		graph:      dag.New[reference.Ref, node.Node](),
@@ -35,12 +35,10 @@ func NewBuilder(pb playbook.Playbook) *Builder {
 	}
 }
 
-// Build populates vertices, collects references, and connects edges. It stops
-// and returns nil with diagnostics if any phase fails.
+// Build populates vertices, collects references, and connects edges. It
+// stops and returns nil with [hcl.Diagnostics] if any phase fails.
 func (b *Builder) Build() (*Graph, hcl.Diagnostics) {
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	b.populateGraph()
 
@@ -58,9 +56,7 @@ func (b *Builder) Build() (*Graph, hcl.Diagnostics) {
 }
 
 func (b *Builder) collectReferences() hcl.Diagnostics {
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	diags = diags.Extend(collectRefs(b.computeds, b.references))
 	diags = diags.Extend(collectRefs(b.tasks, b.references))
@@ -69,9 +65,7 @@ func (b *Builder) collectReferences() hcl.Diagnostics {
 }
 
 func collectRefs[N node.Referencer](nodes []N, refs map[reference.Ref][]reference.Located) hcl.Diagnostics {
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	for _, n := range nodes {
 		r, d := n.References()
@@ -86,9 +80,7 @@ func collectRefs[N node.Referencer](nodes []N, refs map[reference.Ref][]referenc
 }
 
 func (b *Builder) connectReferences() hcl.Diagnostics {
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	connect := func(n node.Node) {
 		refs := b.references[n.Ref()]

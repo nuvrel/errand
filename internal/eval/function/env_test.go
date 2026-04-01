@@ -8,6 +8,7 @@ import (
 	"github.com/zclconf/go-cty/cty"
 )
 
+//nolint:paralleltest
 func TestEnv(t *testing.T) {
 	t.Run("reads existing variable", func(t *testing.T) {
 		t.Setenv("ERRAND_TEST_VAR", "hello")

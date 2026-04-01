@@ -40,7 +40,7 @@ func TestBuild(t *testing.T) {
 	t.Run("computed referencing variable creates edge", func(t *testing.T) {
 		t.Parallel()
 
-		expr, _ := hclsyntax.ParseExpression([]byte("var.region"), "", hcl.InitialPos)
+		expr, _ := hclsyntax.ParseExpression([]byte("var.region"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Variables: []*playbook.Variable{{Name: "region"}},
@@ -60,8 +60,8 @@ func TestBuild(t *testing.T) {
 	t.Run("task referencing computed creates edge", func(t *testing.T) {
 		t.Parallel()
 
-		exprcomputed, _ := hclsyntax.ParseExpression([]byte(`"v1.0"`), "", hcl.InitialPos)
-		exprcmd, _ := hclsyntax.ParseExpression([]byte("computed.version"), "", hcl.InitialPos)
+		exprcomputed, _ := hclsyntax.ParseExpression([]byte(`"v1.0"`), "", hcl.InitialPos)      //nolint:errcheck
+		exprcmd, _ := hclsyntax.ParseExpression([]byte("computed.version"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Computeds: []*playbook.Computed{{Name: "version", Expression: exprcomputed}},
@@ -81,7 +81,7 @@ func TestBuild(t *testing.T) {
 	t.Run("undefined reference is an error", func(t *testing.T) {
 		t.Parallel()
 
-		expr, _ := hclsyntax.ParseExpression([]byte("var.missing"), "", hcl.InitialPos)
+		expr, _ := hclsyntax.ParseExpression([]byte("var.missing"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Computeds: []*playbook.Computed{{Name: "result", Expression: expr}},
@@ -95,8 +95,8 @@ func TestBuild(t *testing.T) {
 	t.Run("cyclic dependency is an error", func(t *testing.T) {
 		t.Parallel()
 
-		expra, _ := hclsyntax.ParseExpression([]byte("computed.b"), "", hcl.InitialPos)
-		exprb, _ := hclsyntax.ParseExpression([]byte("computed.a"), "", hcl.InitialPos)
+		expra, _ := hclsyntax.ParseExpression([]byte("computed.b"), "", hcl.InitialPos) //nolint:errcheck
+		exprb, _ := hclsyntax.ParseExpression([]byte("computed.a"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Computeds: []*playbook.Computed{

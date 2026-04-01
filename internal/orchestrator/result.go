@@ -9,8 +9,8 @@ type Result struct {
 	Skipped bool
 
 	// Condition is true when the node was skipped because its own condition
-	// expression evaluated to false. It is false for cascade skips caused by a
-	// failed or skipped predecessor, and for cancellation skips.
+	// expression evaluated to false. It is false for cascade skips caused by
+	// a failed or skipped predecessor, and for cancellation skips.
 	Condition bool
 
 	Failed   bool

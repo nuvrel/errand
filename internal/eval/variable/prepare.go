@@ -15,14 +15,12 @@ import (
 	"github.com/zclconf/go-cty/cty/convert"
 )
 
-// PrepareValues resolves CLI-supplied raw strings against the declared variable
-// list, applying defaults, type conversion, and validation.
-// It returns a map of resolved cty values and any diagnostics encountered,
+// PrepareValues resolves CLI-supplied raw strings against the declared
+// variable list, applying defaults, type conversion, and validation.
+// It returns a map of resolved [cty.Value] and any diagnostics encountered,
 // including errors for missing required variables or undeclared names.
 func PrepareValues(vars []*playbook.Variable, values cli.Values) (eval.Values, hcl.Diagnostics) {
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	prepared := make(eval.Values, len(vars))
 	declared := ds.NewSet[string](len(vars))

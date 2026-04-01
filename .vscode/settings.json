@@ -1,3 +1,6 @@
 {
-  "editor.rulers": [80, 120]
+  "editor.rulers": [
+    77,
+    120
+  ]
 }

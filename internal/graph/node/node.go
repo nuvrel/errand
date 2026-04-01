@@ -8,45 +8,47 @@ import (
 	"github.com/nuvrel/errand/internal/reference"
 )
 
-// Node is the base interface for all graph nodes. Every node has a unique
-// string ID, a resolved reference, and a declaration source range.
+// Node is the base interface for all graph nodes.
+// Every node has a unique string ID, a resolved [reference.Ref], and a
+// declaration source range.
 type Node interface {
 	ID() string
 	Ref() reference.Ref
 	DeclRange() hcl.Range
 }
 
-// Referencer is a Node that declares references to other nodes, used to build
-// dependency edges in the graph.
+// Referencer is a [Node] that declares references to other nodes, used to
+// build dependency edges in the graph.
 type Referencer interface {
 	Node
 
 	References() ([]reference.Located, hcl.Diagnostics)
 }
 
-// Executable is a Node that can run shell commands.
-// It returns the shell exit code and any diagnostics produced during execution.
+// Executable is a [Node] that can run shell commands.
+// It returns the shell exit code and any diagnostics produced during
+// execution.
 type Executable interface {
 	Node
 
-	Execute(context.Context, *orchestrator.Runtime) (int, hcl.Diagnostics)
+	Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.Diagnostics)
 }
 
-// Conditional is a Node whose execution is guarded by a boolean condition.
+// Conditional is a [Node] whose execution is guarded by a boolean condition.
 type Conditional interface {
 	Node
 
-	Condition(*orchestrator.Runtime) (bool, hcl.Diagnostics)
+	Condition(rt *orchestrator.Runtime) (bool, hcl.Diagnostics)
 }
 
-// Evaluatable is a Node whose value is computed lazily at runtime.
+// Evaluatable is a [Node] whose value is computed lazily at runtime.
 type Evaluatable interface {
 	Node
 
-	Evaluate(*orchestrator.Runtime) hcl.Diagnostics
+	Evaluate(rt *orchestrator.Runtime) hcl.Diagnostics
 }
 
-// Noopable is a Node that can be skipped without side effects.
+// Noopable is a [Node] that can be skipped without side effects.
 type Noopable interface {
 	Node
 

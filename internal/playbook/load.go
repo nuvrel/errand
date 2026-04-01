@@ -12,9 +12,9 @@ import (
 // FileExtension is the file extension used for playbook files.
 const FileExtension = ".ern"
 
-// Load loads a playbook from target, which may be a single playbook file or a
-// directory.
-// Directories are loaded with LoadDir; files are loaded with LoadFile.
+// Load loads a [Playbook] from target, which may be a single playbook file
+// or a directory.
+// Directories are loaded with [LoadDir]; files are loaded with [LoadFile].
 func Load(target string) (Playbook, hcl.Diagnostics) {
 	info, err := os.Stat(target)
 	if err != nil {
@@ -34,7 +34,8 @@ func Load(target string) (Playbook, hcl.Diagnostics) {
 	return LoadFile(target)
 }
 
-// LoadFile parses a single playbook file and returns the resulting Playbook.
+// LoadFile parses a single playbook file and returns the resulting
+// [Playbook].
 func LoadFile(path string) (Playbook, hcl.Diagnostics) {
 	parser := hclparse.NewParser()
 
@@ -52,7 +53,7 @@ func LoadFile(path string) (Playbook, hcl.Diagnostics) {
 }
 
 // LoadDir parses all playbook files in dir and merges them into a single
-// Playbook.
+// [Playbook].
 func LoadDir(dir string) (Playbook, hcl.Diagnostics) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -93,9 +94,7 @@ func LoadDir(dir string) (Playbook, hcl.Diagnostics) {
 
 	parser := hclparse.NewParser()
 
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	for _, f := range files {
 		_, d := parser.ParseHCLFile(f)

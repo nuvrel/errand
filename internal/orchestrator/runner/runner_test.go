@@ -30,7 +30,7 @@ func TestRunner(t *testing.T) {
 	t.Run("single task success", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -47,7 +47,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
@@ -64,7 +64,7 @@ func TestRunner(t *testing.T) {
 	t.Run("single task failure returns error and exit code", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"exit 42"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"exit 42"`), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -81,7 +81,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
@@ -96,9 +96,9 @@ func TestRunner(t *testing.T) {
 	t.Run("dependency chain executes both tasks", func(t *testing.T) {
 		t.Parallel()
 
-		setupcmd, _ := hclsyntax.ParseExpression([]byte(`"echo setup"`), "", hcl.InitialPos)
-		buildcmd, _ := hclsyntax.ParseExpression([]byte(`"echo build"`), "", hcl.InitialPos)
-		setupdep, _ := hclsyntax.ParseTraversalAbs([]byte("task.setup"), "", hcl.InitialPos)
+		setupcmd, _ := hclsyntax.ParseExpression([]byte(`"echo setup"`), "", hcl.InitialPos) //nolint:errcheck
+		buildcmd, _ := hclsyntax.ParseExpression([]byte(`"echo build"`), "", hcl.InitialPos) //nolint:errcheck
+		setupdep, _ := hclsyntax.ParseTraversalAbs([]byte("task.setup"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -118,23 +118,29 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "build"}},
 		)
 
 		assert.Len(t, results, 2)
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "setup" && !r.Failed }))
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "build" && !r.Failed }))
+
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "setup" && !r.Failed
+		}))
+
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "build" && !r.Failed
+		}))
 	})
 
 	t.Run("failure cascades to dependents", func(t *testing.T) {
 		t.Parallel()
 
-		setupcmd, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos)
-		buildcmd, _ := hclsyntax.ParseExpression([]byte(`"echo build"`), "", hcl.InitialPos)
-		testcmd, _ := hclsyntax.ParseExpression([]byte(`"echo test"`), "", hcl.InitialPos)
-		setupdep, _ := hclsyntax.ParseTraversalAbs([]byte("task.setup"), "", hcl.InitialPos)
-		builddep, _ := hclsyntax.ParseTraversalAbs([]byte("task.build"), "", hcl.InitialPos)
+		setupcmd, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos)     //nolint:errcheck
+		buildcmd, _ := hclsyntax.ParseExpression([]byte(`"echo build"`), "", hcl.InitialPos) //nolint:errcheck
+		testcmd, _ := hclsyntax.ParseExpression([]byte(`"echo test"`), "", hcl.InitialPos)   //nolint:errcheck
+		setupdep, _ := hclsyntax.ParseTraversalAbs([]byte("task.setup"), "", hcl.InitialPos) //nolint:errcheck
+		builddep, _ := hclsyntax.ParseTraversalAbs([]byte("task.build"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -155,21 +161,30 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "test"}},
 		)
 
 		assert.Len(t, results, 3)
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "setup" && r.Failed }))
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "build" && r.Skipped }))
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "test" && r.Skipped }))
+
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "setup" && r.Failed
+		}))
+
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "build" && r.Skipped
+		}))
+
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "test" && r.Skipped
+		}))
 	})
 
 	t.Run("unrelated task runs despite failure in other branch", func(t *testing.T) {
 		t.Parallel()
 
-		brokencmd, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos)
-		indepcmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos)
+		brokencmd, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos) //nolint:errcheck
+		indepcmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -189,14 +204,16 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{
 				{Kind: reference.KindTask, Name: "broken"},
 				{Kind: reference.KindTask, Name: "independent"},
 			},
 		)
 
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "broken" && r.Failed }))
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "broken" && r.Failed
+		}))
 
 		i := slices.IndexFunc(results, func(r orchestrator.Result) bool { return r.Name == "independent" })
 
@@ -209,9 +226,9 @@ func TestRunner(t *testing.T) {
 	t.Run("condition false skips task and its dependents", func(t *testing.T) {
 		t.Parallel()
 
-		cond, _ := hclsyntax.ParseExpression([]byte("false"), "", hcl.InitialPos)
-		downcmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos)
-		gateddep, _ := hclsyntax.ParseTraversalAbs([]byte("task.gated"), "", hcl.InitialPos)
+		cond, _ := hclsyntax.ParseExpression([]byte("false"), "", hcl.InitialPos)            //nolint:errcheck
+		downcmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos)     //nolint:errcheck
+		gateddep, _ := hclsyntax.ParseTraversalAbs([]byte("task.gated"), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -231,7 +248,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "downstream"}},
 		)
 
@@ -253,12 +270,12 @@ func TestRunner(t *testing.T) {
 	t.Run("subgraph only runs relevant ancestors", func(t *testing.T) {
 		t.Parallel()
 
-		cmda, _ := hclsyntax.ParseExpression([]byte(`"echo a"`), "", hcl.InitialPos)
-		cmdb, _ := hclsyntax.ParseExpression([]byte(`"echo b"`), "", hcl.InitialPos)
-		cmdc, _ := hclsyntax.ParseExpression([]byte(`"echo c"`), "", hcl.InitialPos)
-		cmdu, _ := hclsyntax.ParseExpression([]byte(`"echo unrelated"`), "", hcl.InitialPos)
-		depa, _ := hclsyntax.ParseTraversalAbs([]byte("task.a"), "", hcl.InitialPos)
-		depb, _ := hclsyntax.ParseTraversalAbs([]byte("task.b"), "", hcl.InitialPos)
+		cmda, _ := hclsyntax.ParseExpression([]byte(`"echo a"`), "", hcl.InitialPos)         //nolint:errcheck
+		cmdb, _ := hclsyntax.ParseExpression([]byte(`"echo b"`), "", hcl.InitialPos)         //nolint:errcheck
+		cmdc, _ := hclsyntax.ParseExpression([]byte(`"echo c"`), "", hcl.InitialPos)         //nolint:errcheck
+		cmdu, _ := hclsyntax.ParseExpression([]byte(`"echo unrelated"`), "", hcl.InitialPos) //nolint:errcheck
+		depa, _ := hclsyntax.ParseTraversalAbs([]byte("task.a"), "", hcl.InitialPos)         //nolint:errcheck
+		depb, _ := hclsyntax.ParseTraversalAbs([]byte("task.b"), "", hcl.InitialPos)         //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -280,7 +297,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(),
+		results := runner.New(g, rt, 0).Run(t.Context(),
 			[]reference.Ref{{Kind: reference.KindTask, Name: "c"}},
 		)
 
@@ -294,10 +311,10 @@ func TestRunner(t *testing.T) {
 	t.Run("context cancellation skips pending tasks", func(t *testing.T) {
 		t.Parallel()
 
-		ctx, cancel := context.WithCancel(context.Background())
+		ctx, cancel := context.WithCancel(t.Context())
 		cancel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -319,13 +336,16 @@ func TestRunner(t *testing.T) {
 		)
 
 		assert.Len(t, results, 1)
-		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool { return r.Name == "build" && r.Skipped }))
+
+		assert.True(t, slices.ContainsFunc(results, func(r orchestrator.Result) bool {
+			return r.Name == "build" && r.Skipped
+		}))
 	})
 
 	t.Run("empty targets returns no results", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo ok"`), "", hcl.InitialPos) //nolint:errcheck
 
 		pb := playbook.Playbook{
 			Errand: &playbook.Errand{},
@@ -342,7 +362,7 @@ func TestRunner(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		results := runner.New(g, rt, 0).Run(context.Background(), nil)
+		results := runner.New(g, rt, 0).Run(t.Context(), nil)
 
 		assert.Empty(t, results)
 	})

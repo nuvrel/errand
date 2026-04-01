@@ -16,12 +16,10 @@ import (
 	"github.com/nuvrel/errand/internal/playbook"
 )
 
-var (
-	_ listener.Listener = (*Prefixed)(nil)
-)
+var _ listener.Listener = (*Prefixed)(nil)
 
-// Prefixed is a Listener that writes each line of task output prefixed with the
-// styled task name.
+// Prefixed is a [listener.Listener] that writes each line of task output
+// prefixed with the styled task name.
 type Prefixed struct {
 	stdout io.Writer
 	stderr io.Writer
@@ -32,7 +30,7 @@ type Prefixed struct {
 	files  playbook.Files
 }
 
-// NewPrefixed creates a Prefixed listener.
+// NewPrefixed creates a [Prefixed] listener.
 func NewPrefixed(stdout, stderr io.Writer, echo bool, t theme.Theme, c diag.Config) *Prefixed {
 	return &Prefixed{
 		stdout: stdout,
@@ -59,6 +57,7 @@ func (p *Prefixed) SetFiles(files playbook.Files) {
 	p.files = files
 }
 
+// Writers implements [listener.Listener].
 func (p *Prefixed) Writers(name string) (io.WriteCloser, io.WriteCloser) {
 	prefix := p.prefix(name)
 	dot := p.theme.Dot.Render("·")
@@ -69,14 +68,13 @@ func (p *Prefixed) Writers(name string) (io.WriteCloser, io.WriteCloser) {
 	return stdout, stderr
 }
 
+// CommandEcho implements [listener.Listener].
 func (p *Prefixed) CommandEcho(name, src string) {
 	if !p.echo {
 		return
 	}
 
-	var (
-		buf bytes.Buffer
-	)
+	var buf bytes.Buffer
 
 	buf.WriteString(p.prefix(name))
 	buf.WriteString(p.theme.Sigil.Render("$"))
@@ -84,13 +82,12 @@ func (p *Prefixed) CommandEcho(name, src string) {
 	buf.WriteString(p.theme.Echo.Render(src))
 	buf.WriteByte('\n')
 
-	p.stderr.Write(buf.Bytes())
+	p.stderr.Write(buf.Bytes()) //nolint:errcheck
 }
 
+// NodeFinished implements [listener.Listener].
 func (p *Prefixed) NodeFinished(name string, _ time.Duration, diags hcl.Diagnostics) {
-	var (
-		errors hcl.Diagnostics
-	)
+	var errors hcl.Diagnostics
 
 	for _, d := range diags {
 		if d.Severity == hcl.DiagError {
@@ -110,12 +107,10 @@ func (p *Prefixed) renderErrors(name string, diags hcl.Diagnostics) {
 	p.config.SkipDetail = true
 
 	prefix := p.prefix(name)
-	indent := strings.Repeat(" ", p.pad+4)
+	indent := strings.Repeat(" ", p.pad+4) //nolint:mnd
 
 	for _, d := range diags {
-		var (
-			buf bytes.Buffer
-		)
+		var buf bytes.Buffer
 
 		buf.WriteString(prefix)
 		buf.WriteString(p.theme.Error.UnsetBold().Render("✗"))
@@ -133,9 +128,9 @@ func (p *Prefixed) renderErrors(name string, diags hcl.Diagnostics) {
 
 		pr := diag.NewPrinter(&buf, p.config)
 
-		pr.Print(diagnostic.Convert(d, p.files))
+		pr.Print(diagnostic.Convert(d, p.files)) //nolint:errcheck
 
-		p.stderr.Write(buf.Bytes())
+		p.stderr.Write(buf.Bytes()) //nolint:errcheck
 	}
 }
 
@@ -183,9 +178,7 @@ func (l *line) Close() error {
 }
 
 func (l *line) writeLine(text string) {
-	var (
-		buf bytes.Buffer
-	)
+	var buf bytes.Buffer
 
 	buf.WriteString(l.prefix)
 	buf.WriteString(l.dot)
@@ -193,5 +186,5 @@ func (l *line) writeLine(text string) {
 	buf.WriteString(l.style.Render(text))
 	buf.WriteByte('\n')
 
-	l.w.Write(buf.Bytes())
+	l.w.Write(buf.Bytes()) //nolint:errcheck
 }

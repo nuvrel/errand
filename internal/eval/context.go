@@ -15,10 +15,10 @@ type Context struct {
 	tasks     *xsync.Map[string, cty.Value]
 }
 
-// Values is a map of name -> cty value used to seed or query a Context.
+// Values is a map of name -> [cty.Value] used to seed or query a [Context].
 type Values map[string]cty.Value
 
-// ContextOption is a functional option for NewContext.
+// ContextOption is a functional option for [NewContext].
 type ContextOption func(*Context)
 
 // WithVariables seeds the context with the given variable values.
@@ -48,7 +48,7 @@ func WithTasks(tasks Values) ContextOption {
 	}
 }
 
-// NewContext creates a new empty Context and applies any provided options.
+// NewContext creates a new empty [Context] and applies any provided options.
 func NewContext(opts ...ContextOption) *Context {
 	c := &Context{
 		variables: xsync.NewMap[string, cty.Value](),
@@ -93,7 +93,7 @@ func (c *Context) Task(name string) (cty.Value, bool) {
 	return c.tasks.Load(name)
 }
 
-// ToHCLEvalContext converts the Context into an HCL evaluation context.
+// ToHCLEvalContext converts the [Context] into an [hcl.EvalContext].
 func (c *Context) ToHCLEvalContext(workingDir string) *hcl.EvalContext {
 	return &hcl.EvalContext{
 		Variables: Values{

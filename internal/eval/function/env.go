@@ -7,8 +7,8 @@ import (
 	"github.com/zclconf/go-cty/cty/function"
 )
 
-// Env returns a function that reads an environment variable by name, returning
-// an empty string when the variable is not set.
+// Env returns a function that reads an environment variable by name,
+// returning an empty string when the variable is not set.
 // An optional second argument provides a fallback value used instead of the
 // empty string.
 func Env() function.Function {

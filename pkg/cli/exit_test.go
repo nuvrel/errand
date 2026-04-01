@@ -17,9 +17,9 @@ func TestExitCode(t *testing.T) {
 		err  error
 		want int
 	}{
-		{"returns code from exit error", &cli.SilentExit{Code: 2}, 2},
+		{"returns code from exit error", &cli.SilentExitError{Code: 2}, 2},
 		{"defaults to 1 for generic error", errors.New("fail"), 1},
-		{"returns code from wrapped exit error", fmt.Errorf("wrap: %w", &cli.SilentExit{Code: 3}), 3},
+		{"returns code from wrapped exit error", fmt.Errorf("wrap: %w", &cli.SilentExitError{Code: 3}), 3},
 	}
 
 	for _, c := range cases {

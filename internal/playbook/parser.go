@@ -35,7 +35,7 @@ func (p *parser) parse(fs Files) (Playbook, hcl.Diagnostics) {
 
 	body := hcl.MergeBodies(bodies)
 
-	content, diags := body.Content(PlaybookSchema())
+	content, diags := body.Content(Schema())
 
 	playbook := Playbook{
 		Files: fs,
@@ -176,6 +176,7 @@ func (p *parser) parseVariableBlock(b *hcl.Block) (*Variable, hcl.Diagnostics) {
 		}
 	}
 
+	//nolint:nestif
 	if attr, exists := content.Attributes["default"]; exists {
 		value, d := attr.Expr.Value(nil)
 		if diags = diags.Extend(d); !d.HasErrors() {

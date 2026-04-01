@@ -78,7 +78,7 @@ func TestAddEdge(t *testing.T) {
 		g := dag.New[string, int]()
 		g.AddVertex("a", 1)
 		g.AddVertex("b", 2)
-		g.AddEdge("a", "b")
+		g.AddEdge("a", "b") //nolint:errcheck
 
 		err := g.AddEdge("a", "b")
 
@@ -91,7 +91,7 @@ func TestAddEdge(t *testing.T) {
 		g := dag.New[string, int]()
 		g.AddVertex("a", 1)
 		g.AddVertex("b", 2)
-		g.AddEdge("a", "b")
+		g.AddEdge("a", "b") //nolint:errcheck
 
 		err := g.AddEdge("b", "a")
 
@@ -105,8 +105,8 @@ func TestAddEdge(t *testing.T) {
 		g.AddVertex("a", 1)
 		g.AddVertex("b", 2)
 		g.AddVertex("c", 3)
-		g.AddEdge("a", "b")
-		g.AddEdge("b", "c")
+		g.AddEdge("a", "b") //nolint:errcheck
+		g.AddEdge("b", "c") //nolint:errcheck
 
 		err := g.AddEdge("c", "a")
 
@@ -137,7 +137,7 @@ func TestAncestors(t *testing.T) {
 		anc := g.Ancestors([]string{"a"})
 
 		assert.True(t, anc.Has("a"))
-		assert.Equal(t, 1, len(anc))
+		assert.Len(t, anc, 1)
 	})
 
 	t.Run("transitive predecessors", func(t *testing.T) {
@@ -148,15 +148,15 @@ func TestAncestors(t *testing.T) {
 		g.AddVertex("a", 1)
 		g.AddVertex("b", 2)
 		g.AddVertex("c", 3)
-		g.AddEdge("a", "b")
-		g.AddEdge("b", "c")
+		g.AddEdge("a", "b") //nolint:errcheck
+		g.AddEdge("b", "c") //nolint:errcheck
 
 		anc := g.Ancestors([]string{"c"})
 
 		assert.True(t, anc.Has("a"))
 		assert.True(t, anc.Has("b"))
 		assert.True(t, anc.Has("c"))
-		assert.Equal(t, 3, len(anc))
+		assert.Len(t, anc, 3)
 	})
 
 	t.Run("excludes unrelated vertices", func(t *testing.T) {
@@ -167,7 +167,7 @@ func TestAncestors(t *testing.T) {
 		g.AddVertex("a", 1)
 		g.AddVertex("b", 2)
 		g.AddVertex("c", 3)
-		g.AddEdge("a", "b")
+		g.AddEdge("a", "b") //nolint:errcheck
 
 		anc := g.Ancestors([]string{"b"})
 
@@ -185,14 +185,14 @@ func TestPredecessors(t *testing.T) {
 	g.AddVertex("a", 1)
 	g.AddVertex("b", 2)
 	g.AddVertex("c", 3)
-	g.AddEdge("a", "c")
-	g.AddEdge("b", "c")
+	g.AddEdge("a", "c") //nolint:errcheck
+	g.AddEdge("b", "c") //nolint:errcheck
 
 	preds := g.Predecessors("c")
 
 	assert.True(t, preds.Has("a"))
 	assert.True(t, preds.Has("b"))
-	assert.Equal(t, 2, len(preds))
+	assert.Len(t, preds, 2)
 }
 
 func TestInDegree(t *testing.T) {
@@ -203,9 +203,9 @@ func TestInDegree(t *testing.T) {
 	g.AddVertex("a", 1)
 	g.AddVertex("b", 2)
 	g.AddVertex("c", 3)
-	g.AddEdge("a", "b")
-	g.AddEdge("b", "c")
-	g.AddEdge("a", "c")
+	g.AddEdge("a", "b") //nolint:errcheck
+	g.AddEdge("b", "c") //nolint:errcheck
+	g.AddEdge("a", "c") //nolint:errcheck
 
 	scope := ds.NewSet[string]()
 	scope.Add("a")
@@ -228,9 +228,9 @@ func TestSuccessors(t *testing.T) {
 	g.AddVertex("b", 2)
 	g.AddVertex("c", 3)
 	g.AddVertex("d", 4)
-	g.AddEdge("a", "b")
-	g.AddEdge("a", "c")
-	g.AddEdge("a", "d")
+	g.AddEdge("a", "b") //nolint:errcheck
+	g.AddEdge("a", "c") //nolint:errcheck
+	g.AddEdge("a", "d") //nolint:errcheck
 
 	scope := ds.NewSet[string]()
 	scope.Add("a")

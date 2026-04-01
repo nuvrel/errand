@@ -24,10 +24,10 @@ type Streams struct {
 	Stderr io.Writer
 }
 
-// Run parses and executes the shell program described by prog, writing output
-// to the provided streams.
-// It returns an error if the source cannot be parsed or if the program exits
-// with a non-zero status.
+// Run parses and executes the shell program described by prog, writing
+// output to the provided streams.
+// It returns an [error] if the source cannot be parsed or if the program
+// exits with a non-zero status.
 func Run(ctx context.Context, prog *Program, streams *Streams) error {
 	parser := syntax.NewParser()
 
@@ -36,12 +36,11 @@ func Run(ctx context.Context, prog *Program, streams *Streams) error {
 		return fmt.Errorf("parse program: %w", err)
 	}
 
-	opts := []interp.RunnerOption{
-		interp.StdIO(nil, streams.Stdout, streams.Stderr),
-		interp.Dir(prog.Dir),
-	}
+	plat := platformRunnerOptions()
+	opts := make([]interp.RunnerOption, 0, len(plat)+2) //nolint:mnd
 
-	opts = append(opts, platformRunnerOptions()...)
+	opts = append(opts, interp.StdIO(nil, streams.Stdout, streams.Stderr), interp.Dir(prog.Dir))
+	opts = append(opts, plat...)
 
 	runner, err := interp.New(opts...)
 	if err != nil {

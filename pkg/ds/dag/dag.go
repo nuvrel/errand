@@ -7,8 +7,8 @@ import (
 )
 
 var (
-	// ErrVertexNotFound is returned when an operation references a vertex that
-	// has not been added to the graph.
+	// ErrVertexNotFound is returned when an operation references a vertex
+	// that has not been added to the [DAG].
 	ErrVertexNotFound = errors.New("vertex not found")
 
 	// ErrEdgeAlreadyExists is returned when attempting to add a duplicate
@@ -20,17 +20,18 @@ var (
 	ErrCycle = errors.New("cycle detected")
 )
 
-// DAG is a generic directed acyclic graph. Vertices are identified by unique
-// keys of type K and carry a payload of type V. The graph tracks both successor
-// and predecessor adjacency lists so traversal in either direction is
-// constant-time per neighbour.
+// DAG is a generic directed acyclic graph.
+// Vertices are identified by unique keys of type K and carry a payload of
+// type V.
+// The graph tracks both successor and predecessor adjacency lists so
+// traversal in either direction is constant-time per neighbour.
 type DAG[K comparable, V any] struct {
 	vertices map[K]V
 	succ     map[K]ds.Set[K]
 	pred     map[K]ds.Set[K]
 }
 
-// New creates an empty DAG.
+// New creates an empty [DAG].
 func New[K comparable, V any]() *DAG[K, V] {
 	return &DAG[K, V]{
 		vertices: make(map[K]V),
@@ -53,9 +54,9 @@ func (d *DAG[K, V]) AddVertex(key K, v V) {
 }
 
 // AddEdge creates a directed edge from src to dst.
-// It returns ErrVertexNotFound if either endpoint is missing,
-// ErrEdgeAlreadyExists if the edge is a duplicate, or ErrCycle if the edge
-// would introduce a cycle.
+// It returns [ErrVertexNotFound] if either endpoint is missing,
+// [ErrEdgeAlreadyExists] if the edge is a duplicate, or [ErrCycle] if the
+// edge would introduce a cycle.
 func (d *DAG[K, V]) AddEdge(src, dst K) error {
 	if _, ok := d.vertices[src]; !ok {
 		return ErrVertexNotFound
@@ -79,8 +80,10 @@ func (d *DAG[K, V]) AddEdge(src, dst K) error {
 	return nil
 }
 
-// Vertex returns the value associated with key. If the key does not exist the
-// zero value of V is returned.
+// Vertex returns the value associated with key. If the key does not exist
+// the zero value of V is returned.
+//
+//nolint:ireturn
 func (d *DAG[K, V]) Vertex(key K) V {
 	return d.vertices[key]
 }
@@ -102,14 +105,12 @@ func (d *DAG[K, V]) Len() int {
 	return len(d.vertices)
 }
 
-// Ancestors returns the set of all vertices that are transitive predecessors of
-// targets, including the targets themselves.
+// Ancestors returns the set of all vertices that are transitive predecessors
+// of targets, including the targets themselves.
 func (d *DAG[K, V]) Ancestors(targets []K) ds.Set[K] {
 	visited := ds.NewSet[K]()
 
-	var (
-		visit func(key K)
-	)
+	var visit func(key K)
 
 	visit = func(key K) {
 		if visited.Has(key) {
@@ -135,8 +136,8 @@ func (d *DAG[K, V]) Predecessors(key K) ds.Set[K] {
 	return d.pred[key]
 }
 
-// InDegree returns the in-degree of every vertex in scope, counting only edges
-// whose source is also in scope.
+// InDegree returns the in-degree of every vertex in scope, counting only
+// edges whose source is also in scope.
 func (d *DAG[K, V]) InDegree(scope ds.Set[K]) map[K]int {
 	deg := make(map[K]int, len(scope))
 
@@ -151,8 +152,8 @@ func (d *DAG[K, V]) InDegree(scope ds.Set[K]) map[K]int {
 	return deg
 }
 
-// Successors returns the direct successors of every vertex in scope, including
-// only successors that are themselves in scope.
+// Successors returns the direct successors of every vertex in scope,
+// including only successors that are themselves in scope.
 func (d *DAG[K, V]) Successors(scope ds.Set[K]) map[K][]K {
 	succs := make(map[K][]K, len(scope))
 

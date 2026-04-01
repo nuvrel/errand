@@ -21,28 +21,33 @@ var (
 	_ Conditional = (*Task)(nil)
 )
 
-// Task is a graph node representing a named unit of shell work in a playbook.
+// Task is a graph node representing a named unit of shell work in a
+// playbook.
 type Task struct {
 	concrete *playbook.Task
 }
 
-// NewTask returns a new Task node.
+// NewTask returns a new [Task] node.
 func NewTask(concrete *playbook.Task) *Task {
 	return &Task{concrete: concrete}
 }
 
+// ID implements [Node].
 func (t *Task) ID() string {
 	return t.concrete.Name
 }
 
+// Ref implements [Node].
 func (t *Task) Ref() reference.Ref {
 	return reference.Ref{Kind: reference.KindTask, Name: t.ID()}
 }
 
+// DeclRange implements [Node].
 func (t *Task) DeclRange() hcl.Range {
 	return t.concrete.DeclRange
 }
 
+// References implements [Referencer].
 func (t *Task) References() ([]reference.Located, hcl.Diagnostics) {
 	var (
 		refs  []reference.Located
@@ -75,10 +80,9 @@ func (t *Task) References() ([]reference.Located, hcl.Diagnostics) {
 	return refs, diags
 }
 
+// Execute implements [Executable].
 func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.Diagnostics) {
-	var (
-		diags hcl.Diagnostics
-	)
+	var diags hcl.Diagnostics
 
 	dir := rt.WorkingDir(t.concrete.WorkingDir)
 
@@ -122,8 +126,8 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.
 		}
 
 		stdout, stderr := rt.Listener.Writers(t.ID())
-		defer stdout.Close()
-		defer stderr.Close()
+		defer stdout.Close() //nolint:errcheck
+		defer stderr.Close() //nolint:errcheck
 
 		{
 			err := shell.Run(ctx, prog, &shell.Streams{Stdout: stdout, Stderr: stderr})
@@ -132,6 +136,7 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.
 				return 0, diags
 			}
 
+			//nolint:errcheck
 			if _, ok := errors.AsType[syntax.ParseError](err); ok {
 				diags = diags.Append(&hcl.Diagnostic{
 					Severity: hcl.DiagError,
@@ -160,6 +165,7 @@ func (t *Task) Execute(ctx context.Context, rt *orchestrator.Runtime) (int, hcl.
 	return 0, diags
 }
 
+// Condition implements [Conditional].
 func (t *Task) Condition(rt *orchestrator.Runtime) (bool, hcl.Diagnostics) {
 	if t.concrete.Condition == nil {
 		return true, nil

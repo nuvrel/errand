@@ -12,8 +12,8 @@ import (
 	"github.com/nuvrel/diag"
 )
 
-// Theme holds the pre-built lipgloss styles used across all rendering layers of
-// the errand CLI.
+// Theme holds the pre-built lipgloss styles used across all rendering layers
+// of the errand CLI.
 type Theme struct {
 	// Listener styles used during live task execution.
 	Name   lipgloss.Style
@@ -31,7 +31,7 @@ type Theme struct {
 	Footer  lipgloss.Style
 	Sep     lipgloss.Style
 
-	// Diagnostic styles mapped into diag.Theme.
+	// Diagnostic styles mapped into [diag.Theme].
 	Error   lipgloss.Style
 	Warning lipgloss.Style
 	Message lipgloss.Style
@@ -39,7 +39,7 @@ type Theme struct {
 	Muted   lipgloss.Style
 }
 
-// New creates a Theme with the default color palette.
+// New creates a [Theme] with the default color palette.
 func New() Theme {
 	return Theme{
 		Name:   lipgloss.NewStyle().Bold(true),
@@ -64,8 +64,10 @@ func New() Theme {
 	}
 }
 
-// DiagConfig builds a diag.Config that maps the given Theme into the diagnostic
-// printer's visual settings.
+// DiagConfig builds a [diag.Config] that maps the given [Theme] into the
+// diagnostic printer's visual settings.
+//
+//nolint:mnd
 func DiagConfig(t Theme) diag.Config {
 	return diag.Config{
 		Profile:        colorprofile.Detect(os.Stdout, os.Environ()),
@@ -92,7 +94,7 @@ func DiagConfig(t Theme) diag.Config {
 			switch sev {
 			case diag.SeverityError:
 				sigil, style = "✗", t.Error
-			default:
+			case diag.SeverityWarning:
 				sigil, style = "⚠", t.Warning
 			}
 
@@ -104,8 +106,8 @@ func DiagConfig(t Theme) diag.Config {
 	}
 }
 
-// FangScheme builds a fang.ColorScheme that adapts to the terminal's light or
-// dark background using the provided color resolver.
+// FangScheme builds a [fang.ColorScheme] that adapts to the terminal's light
+// or dark background using the provided color resolver.
 func FangScheme(c lipgloss.LightDarkFunc) fang.ColorScheme {
 	return fang.ColorScheme{
 		Base:           c(charmtone.Charcoal, charmtone.Ash),

@@ -20,7 +20,7 @@ func TestParseErrand(t *testing.T) {
 		{
 			"testdata/errand/minimal.ern",
 			func(t *testing.T, e *playbook.Errand) {
-				assert.Equal(t, "", e.WorkingDir)
+				assert.Empty(t, e.WorkingDir)
 			},
 		},
 		{

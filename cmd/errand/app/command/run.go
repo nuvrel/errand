@@ -6,7 +6,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// NewRun returns the cobra.Command for the "run" sub-command.
+// NewRun returns the [cobra.Command] for the "run" sub-command.
 func NewRun(r cli.Runnable) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "run",

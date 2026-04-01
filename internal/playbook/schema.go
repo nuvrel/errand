@@ -2,9 +2,8 @@ package playbook
 
 import "github.com/hashicorp/hcl/v2"
 
-// PlaybookSchema returns the top-level HCL body schema accepted by a playbook
-// file.
-func PlaybookSchema() *hcl.BodySchema {
+// Schema returns the top-level [hcl.BodySchema] accepted by a playbook file.
+func Schema() *hcl.BodySchema {
 	return &hcl.BodySchema{
 		Attributes: []hcl.AttributeSchema{},
 		Blocks: []hcl.BlockHeaderSchema{
@@ -27,7 +26,7 @@ func PlaybookSchema() *hcl.BodySchema {
 	}
 }
 
-// ErrandSchema returns the HCL body schema for an errand block.
+// ErrandSchema returns the [hcl.BodySchema] for an errand block.
 func ErrandSchema() *hcl.BodySchema {
 	return &hcl.BodySchema{
 		Attributes: []hcl.AttributeSchema{
@@ -36,7 +35,7 @@ func ErrandSchema() *hcl.BodySchema {
 	}
 }
 
-// VariableSchema returns the HCL body schema for a variable block.
+// VariableSchema returns the [hcl.BodySchema] for a variable block.
 func VariableSchema() *hcl.BodySchema {
 	return &hcl.BodySchema{
 		Attributes: []hcl.AttributeSchema{
@@ -47,7 +46,7 @@ func VariableSchema() *hcl.BodySchema {
 	}
 }
 
-// ComputedSchema returns the HCL body schema for a computed block.
+// ComputedSchema returns the [hcl.BodySchema] for a computed block.
 func ComputedSchema() *hcl.BodySchema {
 	return &hcl.BodySchema{
 		Attributes: []hcl.AttributeSchema{
@@ -57,7 +56,7 @@ func ComputedSchema() *hcl.BodySchema {
 	}
 }
 
-// TaskSchema returns the HCL body schema for a task block.
+// TaskSchema returns the [hcl.BodySchema] for a task block.
 func TaskSchema() *hcl.BodySchema {
 	return &hcl.BodySchema{
 		Attributes: []hcl.AttributeSchema{

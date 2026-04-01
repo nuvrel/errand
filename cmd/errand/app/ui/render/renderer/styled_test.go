@@ -18,9 +18,7 @@ func TestStyledDiagnostics(t *testing.T) {
 	t.Run("renders error diagnostics", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
@@ -37,9 +35,7 @@ func TestStyledDiagnostics(t *testing.T) {
 	t.Run("silent when no errors or warnings", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
@@ -58,9 +54,7 @@ func TestStyledFinished(t *testing.T) {
 	t.Run("renders success result with checkmark", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
@@ -77,9 +71,7 @@ func TestStyledFinished(t *testing.T) {
 	t.Run("renders failure result with cross", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
@@ -96,9 +88,7 @@ func TestStyledFinished(t *testing.T) {
 	t.Run("renders skipped result with dash", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
@@ -115,9 +105,7 @@ func TestStyledFinished(t *testing.T) {
 	t.Run("footer shows elapsed and counts", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))
@@ -139,9 +127,7 @@ func TestStyledFinished(t *testing.T) {
 	t.Run("unreachable results are omitted", func(t *testing.T) {
 		t.Parallel()
 
-		var (
-			stderr bytes.Buffer
-		)
+		var stderr bytes.Buffer
 
 		th := theme.New()
 		r := renderer.NewStyled(&stderr, th, theme.DiagConfig(th))

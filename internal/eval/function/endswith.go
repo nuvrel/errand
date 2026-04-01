@@ -7,8 +7,8 @@ import (
 	"github.com/zclconf/go-cty/cty/function"
 )
 
-// EndsWith returns a function that checks whether a string ends with the given
-// suffix.
+// EndsWith returns a function that checks whether a string ends with the
+// given suffix.
 func EndsWith() function.Function {
 	return function.New(&function.Spec{
 		Description: "Check whether a string ends with the given suffix.",

@@ -7,8 +7,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// NewCommand returns a cobra.Command that prints the version and build
-// information to w.
+// NewCommand returns a [cobra.Command] that prints the version and build
+// information to the given [io.Writer].
 func NewCommand(w io.Writer) *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",

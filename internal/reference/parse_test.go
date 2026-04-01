@@ -51,7 +51,7 @@ func TestFromTraversal(t *testing.T) {
 		t.Run(c.expr, func(t *testing.T) {
 			t.Parallel()
 
-			traversal, _ := hclsyntax.ParseTraversalAbs([]byte(c.expr), "", hcl.InitialPos)
+			traversal, _ := hclsyntax.ParseTraversalAbs([]byte(c.expr), "", hcl.InitialPos) //nolint:errcheck
 			_, diags := reference.FromTraversal(traversal)
 
 			unittest.AssertDiagHasError(t, diags, c.summary)
@@ -111,7 +111,7 @@ func TestFromExpr(t *testing.T) {
 		t.Run(c.expr, func(t *testing.T) {
 			t.Parallel()
 
-			expr, _ := hclsyntax.ParseExpression([]byte(c.expr), "", hcl.InitialPos)
+			expr, _ := hclsyntax.ParseExpression([]byte(c.expr), "", hcl.InitialPos) //nolint:errcheck
 			_, diags := reference.FromExpr(expr)
 
 			unittest.AssertDiagHasError(t, diags, c.summary)

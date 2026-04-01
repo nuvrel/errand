@@ -2,7 +2,6 @@ package node_test
 
 import (
 	"bytes"
-	"context"
 	"io"
 	"testing"
 	"time"
@@ -29,6 +28,7 @@ type closable struct {
 	buf *bytes.Buffer
 }
 
+//nolint:wrapcheck
 func (c closable) Write(p []byte) (int, error) { return c.buf.Write(p) }
 func (c closable) Close() error                { return nil }
 
@@ -51,7 +51,7 @@ func TestTaskReferences(t *testing.T) {
 	t.Run("no references", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"go build ./..."`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"go build ./..."`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "build",
@@ -67,8 +67,8 @@ func TestTaskReferences(t *testing.T) {
 	t.Run("condition reference", func(t *testing.T) {
 		t.Parallel()
 
-		cond, _ := hclsyntax.ParseExpression([]byte("var.enabled"), "", hcl.InitialPos)
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"go build ./..."`), "", hcl.InitialPos)
+		cond, _ := hclsyntax.ParseExpression([]byte("var.enabled"), "", hcl.InitialPos)     //nolint:errcheck
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"go build ./..."`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:      "build",
@@ -87,7 +87,7 @@ func TestTaskReferences(t *testing.T) {
 	t.Run("command reference", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte("computed.version"), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte("computed.version"), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "deploy",
@@ -105,8 +105,8 @@ func TestTaskReferences(t *testing.T) {
 	t.Run("depends_on reference", func(t *testing.T) {
 		t.Parallel()
 
-		trv, _ := hclsyntax.ParseTraversalAbs([]byte("task.build"), "", hcl.InitialPos)
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"go test ./..."`), "", hcl.InitialPos)
+		trv, _ := hclsyntax.ParseTraversalAbs([]byte("task.build"), "", hcl.InitialPos)    //nolint:errcheck
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"go test ./..."`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:      "deploy",
@@ -125,7 +125,7 @@ func TestTaskReferences(t *testing.T) {
 	t.Run("invalid reference type in command", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte("env.name"), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte("env.name"), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "build",
@@ -165,7 +165,7 @@ func TestTaskCondition(t *testing.T) {
 	t.Run("true expression", func(t *testing.T) {
 		t.Parallel()
 
-		expr, _ := hclsyntax.ParseExpression([]byte("true"), "", hcl.InitialPos)
+		expr, _ := hclsyntax.ParseExpression([]byte("true"), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{Name: "build", Condition: expr})
 
@@ -182,7 +182,7 @@ func TestTaskCondition(t *testing.T) {
 	t.Run("false expression", func(t *testing.T) {
 		t.Parallel()
 
-		expr, _ := hclsyntax.ParseExpression([]byte("false"), "", hcl.InitialPos)
+		expr, _ := hclsyntax.ParseExpression([]byte("false"), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{Name: "build", Condition: expr})
 
@@ -199,7 +199,7 @@ func TestTaskCondition(t *testing.T) {
 	t.Run("non-boolean expression", func(t *testing.T) {
 		t.Parallel()
 
-		expr, _ := hclsyntax.ParseExpression([]byte(`"not-a-bool"`), "", hcl.InitialPos)
+		expr, _ := hclsyntax.ParseExpression([]byte(`"not-a-bool"`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{Name: "build", Condition: expr})
 
@@ -225,7 +225,7 @@ func TestTaskExecute(t *testing.T) {
 	t.Run("runs commands successfully", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo hello"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo hello"`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "build",
@@ -241,7 +241,7 @@ func TestTaskExecute(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		_, diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(t.Context(), rt)
 
 		assert.False(t, diags.HasErrors(), diags.Error())
 		assert.Contains(t, listener.output(), "hello")
@@ -250,7 +250,7 @@ func TestTaskExecute(t *testing.T) {
 	t.Run("command failure produces a diag", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "build",
@@ -264,7 +264,7 @@ func TestTaskExecute(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		_, diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(t.Context(), rt)
 
 		unittest.AssertDiagHasError(t, diags, "Command failed")
 	})
@@ -272,7 +272,7 @@ func TestTaskExecute(t *testing.T) {
 	t.Run("invalid shell syntax produces a diag", func(t *testing.T) {
 		t.Parallel()
 
-		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo 'unclosed"`), "", hcl.InitialPos)
+		cmd, _ := hclsyntax.ParseExpression([]byte(`"echo 'unclosed"`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "build",
@@ -286,7 +286,7 @@ func TestTaskExecute(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		_, diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(t.Context(), rt)
 
 		unittest.AssertDiagHasError(t, diags, "The command could not be parsed")
 	})
@@ -294,8 +294,8 @@ func TestTaskExecute(t *testing.T) {
 	t.Run("stops at first command failure", func(t *testing.T) {
 		t.Parallel()
 
-		fail, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos)
-		second, _ := hclsyntax.ParseExpression([]byte(`"echo second"`), "", hcl.InitialPos)
+		fail, _ := hclsyntax.ParseExpression([]byte(`"exit 1"`), "", hcl.InitialPos)        //nolint:errcheck
+		second, _ := hclsyntax.ParseExpression([]byte(`"echo second"`), "", hcl.InitialPos) //nolint:errcheck
 
 		task := node.NewTask(&playbook.Task{
 			Name:     "build",
@@ -311,7 +311,7 @@ func TestTaskExecute(t *testing.T) {
 			InvocationDir: t.TempDir(),
 		}
 
-		_, diags := task.Execute(context.Background(), rt)
+		_, diags := task.Execute(t.Context(), rt)
 
 		assert.Len(t, diags, 1)
 		assert.Empty(t, listener.output())
