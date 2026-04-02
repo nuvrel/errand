@@ -10,7 +10,6 @@ import (
 	"github.com/nuvrel/errand/cmd/errand/app/ui/render"
 	"github.com/nuvrel/errand/cmd/errand/app/ui/theme"
 	"github.com/nuvrel/errand/pkg/cli"
-	"github.com/nuvrel/errand/pkg/version"
 )
 
 func main() {
@@ -18,7 +17,6 @@ func main() {
 
 	root.AddCommand(
 		command.NewRun(runnable.NewRun()),
-		version.NewCommand(root.OutOrStdout()),
 	)
 
 	t := theme.New()
@@ -26,6 +24,7 @@ func main() {
 	if err := fang.Execute(
 		context.Background(),
 		root,
+		fang.WithoutVersion(),
 		fang.WithColorSchemeFunc(theme.FangScheme),
 		fang.WithErrorHandler(render.FangHandler(t)),
 	); err != nil {
