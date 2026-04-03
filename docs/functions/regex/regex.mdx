@@ -1,0 +1,42 @@
+---
+title: "regex"
+description: "Apply a regular expression pattern and return the first match."
+---
+
+`regex(pattern, string)` applies the RE2 regular expression `pattern` to `string` and returns the matched value. If the pattern has no capture groups, the entire match is returned as a string. If it has capture groups, an object of group names (for named groups) or a tuple of values (for positional groups) is returned.
+
+## Signature
+
+```
+regex(pattern string, string string) string | tuple | object
+```
+
+## Example
+
+Extract the semantic version number from a git describe output, stripping the commit distance and SHA suffix:
+
+```hcl
+variable "git_describe" {
+  description = "Output of git describe --tags"
+  type        = string
+}
+
+computed "version" {
+  description = "Clean semantic version extracted from git describe"
+  expression  = regex("^v?([0-9]+\\.[0-9]+\\.[0-9]+)", var.git_describe)[0]
+}
+
+task "release" {
+  description = "Create the release"
+  commands    = ["gh release create v${computed.version} --generate-notes"]
+}
+```
+
+`v1.4.2-3-gabcdef` yields `1.4.2`.
+
+## Notes
+
+- `regex` uses RE2 syntax. Lookaheads and backreferences are not supported.
+- If the pattern does not match, `regex` returns an error. Use [`regexall`](/functions/regex/regexall) if you need to handle no-match gracefully.
+- Capture groups are 0-indexed when using positional groups. `[0]` retrieves the first group.
+- Use named capture groups (`(?P<name>...)`) to return an object with named attributes.

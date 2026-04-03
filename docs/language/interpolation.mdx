@@ -1,0 +1,84 @@
+---
+title: "String interpolation"
+description: "Embed expressions inside strings."
+---
+
+Strings in Errand support template interpolation with `${}`. Use it to embed variables, computed values, function calls, or any expression inside a string.
+
+## Syntax
+
+```hcl
+"${expression}"
+```
+
+You can mix literal text and multiple interpolations in a single string:
+
+```hcl
+"${var.registry}/${var.image}:${var.tag}"
+```
+
+## In task commands
+
+```hcl
+variable "version" {
+  type = string
+}
+
+variable "app" {
+  type    = string
+  default = "api"
+}
+
+task "build" {
+  commands = [
+    "go build -ldflags \"-X main.version=${var.version}\" -o bin/${var.app} ./cmd/${var.app}",
+  ]
+}
+```
+
+## In computed expressions
+
+```hcl
+computed "image" {
+  expression = "${env("CI_REGISTRY", "registry.example.com")}/${var.app}:${var.version}"
+}
+```
+
+## Function calls in interpolation
+
+Any function call can appear inside `${}`:
+
+```hcl
+variable "branch" {
+  type = string
+}
+
+task "build" {
+  commands = ["docker build -t myapp:${replace(lower(var.branch), "/", "-")} ."]
+}
+```
+
+## Escaping
+
+To include a literal `${` in a string, escape the dollar sign with an extra `$`:
+
+```hcl
+commands = ["echo $${HOME}"]
+```
+
+This outputs `${HOME}` to the shell, which the shell then expands. Without escaping, Errand would try to evaluate `HOME` as an expression.
+
+## Conditional expressions
+
+Ternary-style conditionals work inside interpolations:
+
+```hcl
+variable "debug" {
+  type    = bool
+  default = false
+}
+
+task "run" {
+  commands = ["./bin/app ${var.debug ? "--debug" : ""}"]
+}
+```

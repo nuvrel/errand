@@ -1,0 +1,40 @@
+---
+title: "uuid"
+description: "Generate a random UUID (version 4)."
+---
+
+`uuid()` generates a random version 4 UUID in standard hyphenated format.
+
+## Signature
+
+```
+uuid() string
+```
+
+## Example
+
+Generate a unique deployment ID for each run to track it through logs and monitoring:
+
+```hcl
+computed "deploy_id" {
+  description = "Unique identifier for this deployment run"
+  expression  = uuid()
+}
+
+task "deploy" {
+  description = "Deploy with a traceable deployment ID"
+  commands = [
+    "echo 'Starting deployment ${computed.deploy_id}'",
+    "kubectl set env deployment/api DEPLOY_ID=${computed.deploy_id}",
+    "kubectl rollout status deployment/api",
+    "echo 'Deployment ${computed.deploy_id} complete'",
+  ]
+}
+```
+
+Each run gets a fresh UUID like `f47ac10b-58cc-4372-a567-0e02b2c3d479`.
+
+## Notes
+
+- `uuid` generates a new value each time the playbook is evaluated. The same `computed.deploy_id` is reused within a single run because computed values are evaluated once and cached.
+- UUIDs are generated using a cryptographically secure random source.

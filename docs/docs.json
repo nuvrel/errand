@@ -12,11 +12,181 @@
     "tabs": [
       {
         "tab": "Documentation",
+        "icon": "book-open",
         "groups": [
           {
             "group": "Getting started",
             "pages": [
-              "index"
+              "index",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Playbook",
+            "pages": [
+              "language/index",
+              "language/blocks",
+              "language/references",
+              "language/multiple-files"
+            ]
+          },
+          {
+            "group": "Syntax",
+            "pages": [
+              "language/syntax",
+              "language/types",
+              "language/expressions",
+              "language/interpolation",
+              "language/heredocs"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Functions",
+        "icon": "florin-sign",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "functions/index"
+            ]
+          },
+          {
+            "group": "String",
+            "icon": "font",
+            "pages": [
+              "functions/string/chomp",
+              "functions/string/endswith",
+              "functions/string/format",
+              "functions/string/join",
+              "functions/string/lower",
+              "functions/string/regexreplace",
+              "functions/string/replace",
+              "functions/string/split",
+              "functions/string/startswith",
+              "functions/string/strlen",
+              "functions/string/substr",
+              "functions/string/trim",
+              "functions/string/trimprefix",
+              "functions/string/trimspace",
+              "functions/string/trimsuffix",
+              "functions/string/upper"
+            ]
+          },
+          {
+            "group": "Number",
+            "icon": "hashtag",
+            "pages": [
+              "functions/number/max",
+              "functions/number/min",
+              "functions/number/parseint"
+            ]
+          },
+          {
+            "group": "Collection",
+            "icon": "layer-group",
+            "pages": [
+              "functions/collection/coalesce",
+              "functions/collection/compact",
+              "functions/collection/concat",
+              "functions/collection/contains",
+              "functions/collection/distinct",
+              "functions/collection/element",
+              "functions/collection/flatten",
+              "functions/collection/keys",
+              "functions/collection/length",
+              "functions/collection/lookup",
+              "functions/collection/merge",
+              "functions/collection/slice",
+              "functions/collection/sort",
+              "functions/collection/values"
+            ]
+          },
+          {
+            "group": "Encoding",
+            "icon": "code",
+            "pages": [
+              "functions/encoding/base64decode",
+              "functions/encoding/base64encode",
+              "functions/encoding/jsondecode",
+              "functions/encoding/jsonencode",
+              "functions/encoding/urlencode"
+            ]
+          },
+          {
+            "group": "Crypto",
+            "icon": "lock",
+            "pages": [
+              "functions/crypto/md5",
+              "functions/crypto/sha256"
+            ]
+          },
+          {
+            "group": "Filesystem",
+            "icon": "folder-open",
+            "pages": [
+              "functions/filesystem/abspath",
+              "functions/filesystem/basename",
+              "functions/filesystem/dirname",
+              "functions/filesystem/file",
+              "functions/filesystem/filebase64",
+              "functions/filesystem/fileexists",
+              "functions/filesystem/fileset",
+              "functions/filesystem/pathexpand"
+            ]
+          },
+          {
+            "group": "Datetime",
+            "icon": "calendar",
+            "pages": [
+              "functions/datetime/formatdate"
+            ]
+          },
+          {
+            "group": "Regex",
+            "icon": "magnifying-glass",
+            "pages": [
+              "functions/regex/regex",
+              "functions/regex/regexall"
+            ]
+          },
+          {
+            "group": "UUID",
+            "icon": "fingerprint",
+            "pages": [
+              "functions/uuid/uuid"
+            ]
+          },
+          {
+            "group": "Conversion",
+            "icon": "arrows-left-right",
+            "pages": [
+              "functions/conversion/tobool",
+              "functions/conversion/tonumber",
+              "functions/conversion/tostring"
+            ]
+          },
+          {
+            "group": "Environment",
+            "icon": "terminal",
+            "pages": [
+              "functions/environment/env"
+            ]
+          },
+          {
+            "group": "Runtime",
+            "icon": "microchip",
+            "pages": [
+              "functions/runtime/os",
+              "functions/runtime/arch"
             ]
           }
         ]
@@ -28,6 +198,16 @@
           "anchor": "GitHub",
           "href": "https://github.com/nuvrel/errand",
           "icon": "github"
+        },
+        {
+          "anchor": "Report a bug",
+          "href": "https://github.com/nuvrel/errand/issues/new?template=bug_report.md",
+          "icon": "bug"
+        },
+        {
+          "anchor": "Suggest a feature",
+          "href": "https://github.com/nuvrel/errand/issues/new?template=feature_request.md",
+          "icon": "lightbulb"
         }
       ]
     }
