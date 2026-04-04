@@ -1,0 +1,46 @@
+---
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+
+report_sizes: true
+
+metadata:
+  mod_timestamp: "{{ .CommitTimestamp }}"
+
+builds:
+  - main: ./cmd/errand
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/nuvrel/errand/pkg/version.version={{ .Version }}
+      - -X github.com/nuvrel/errand/pkg/version.commit={{ .Commit }}
+      - -X github.com/nuvrel/errand/pkg/version.date={{ .CommitDate }}
+
+universal_binaries:
+  - replace: false
+
+archives:
+  - format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - LICENSE
+      - README.md
+
+changelog:
+  use: github-native

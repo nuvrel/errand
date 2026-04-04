@@ -1,5 +1,13 @@
 ---
 repos:
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.4.0
+    hooks:
+      - id: conventional-pre-commit
+        args:
+          - --strict
+          - --verbose
+
   - repo: https://github.com/golangci/golangci-lint
     rev: v2.11.4
     hooks:
@@ -7,9 +15,9 @@ repos:
 
   - repo: local
     hooks:
-      - id: go-test
-        name: go-test
-        entry: go test -race -count=1 ./...
+      - id: go-unit-test
+        name: go-unit-test
+        entry: go run ./cmd/errand run test
         types:
           - go
         language: system
@@ -17,5 +25,6 @@ repos:
 
 default_install_hook_types:
   - pre-commit
+  - commit-msg
 
 minimum_pre_commit_version: 3.5.0

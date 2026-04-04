@@ -1,0 +1,19 @@
+task "build" {
+  description = "Verify the project builds"
+  commands    = ["go build ./..."]
+}
+
+task "lint" {
+  description = "Run all linters"
+  commands    = ["golangci-lint run"]
+}
+
+task "test" {
+  description = "Run the test suite with the race detector"
+  commands    = ["go test -count=1 -race -failfast ./..."]
+}
+
+task "snapshot" {
+  description = "Build a release snapshot for all platforms with GoReleaser"
+  commands    = ["goreleaser release --snapshot --clean"]
+}
