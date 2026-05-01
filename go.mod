@@ -13,7 +13,7 @@ require (
 	github.com/puzpuzpuz/xsync/v4 v4.4.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.11.1
-	github.com/zclconf/go-cty v1.18.0
+	github.com/zclconf/go-cty v1.18.1
 	mvdan.cc/sh/moreinterp v0.0.0-20260314205046-426d21c14f24
 	mvdan.cc/sh/v3 v3.13.0
 )
